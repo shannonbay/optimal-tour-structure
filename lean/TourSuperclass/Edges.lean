@@ -254,22 +254,13 @@ theorem edges_upper {V : Type*} [Fintype V] [DecidableEq V] [PseudoMetricSpace V
   rw [length_tour hn]
   exact tour_of_good hn f ht
 
-/-- **Lower bound.** If `s.choose 2 ≤ m` and `N ≥ 3m + 2`, the factor `s` cannot be improved. -/
-theorem edges_lower {N m s : ℕ} (hm1 : 1 ≤ m) (hN : 3 * m + 2 ≤ N) (hs : s.choose 2 ≤ m)
-    (hs1 : 1 ≤ s) {η : ℝ} (hη : 0 < η) :
+/-- A missing clique on `s ≤ N / 2` vertices: the factor `s` cannot be improved. -/
+theorem clique_lower {N m s : ℕ} (hN : 3 ≤ N) (hm : N + m ≤ N.choose 2) (hs : s.choose 2 ≤ m)
+    (hs1 : 1 ≤ s) (hs2 : 2 * s ≤ N) {η : ℝ} (hη : 0 < η) :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : MetricSpace V)
       (H C : Finset (Sym2 V)), Fintype.card V = N ∧ (∀ x ∈ H, ¬ x.IsDiag) ∧
       #H + m = N.choose 2 ∧ (∃ T, IsTour T ∧ T ⊆ H) ∧ IsTour C ∧ 0 < length C ∧
       ∀ T, IsTour T → T ⊆ H → (s - η) * length C ≤ length T := by
-  have hs2 : 2 * s ≤ N := by
-    obtain ⟨k, rfl⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
-    have h1 : (k + 1).choose 2 * 2 = (k + 1) * k := by
-      rw [Nat.choose_two_right, Nat.add_sub_cancel]
-      exact Nat.div_mul_cancel (Nat.even_mul_pred_self (k + 1)).two_dvd
-    rcases k with _ | _ | k
-    · omega
-    · omega
-    · nlinarith
   obtain ⟨M, ⟨T₀, hT₀, hT₀S⟩, C, hC, hCpos, hlow⟩ := cluster_lower (N := N) (by omega) hs1 hs2 hη
   let S : Finset (Fin N) := {a | a.val < s}
   have hS : #S = s := card_low (by omega)
@@ -292,13 +283,6 @@ theorem edges_lower {N m s : ℕ} (hm1 : 1 ≤ m) (hN : 3 * m + 2 ≤ N) (hs : s
       hT₀S a b ha hb⟩
   have hroom : m ≤ #(E \ T₀) := by
     rw [card_sdiff_of_subset hT₀E, hE, hT₀.card, Fintype.card_fin]
-    obtain ⟨k, rfl⟩ : ∃ k, N = k + 5 := ⟨N - 5, by omega⟩
-    have h1 : (k + 4 + 1).choose 2 * 2 = (k + 4 + 1) * (k + 4) := by
-      rw [Nat.choose_two_right, Nat.add_sub_cancel]
-      exact Nat.div_mul_cancel (Nat.even_mul_pred_self (k + 4 + 1)).two_dvd
-    have h2 : (k + 5) + m ≤ (k + 5).choose 2 := by
-      show (k + 5) + m ≤ (k + 4 + 1).choose 2
-      nlinarith
     omega
   obtain ⟨X, hKX, hXE, hXc⟩ := exists_subsuperset_card_eq hKE (hK ▸ hs) hroom
   refine ⟨Fin N, inferInstance, inferInstance, M, E \ X, C, Fintype.card_fin N,
@@ -313,6 +297,32 @@ theorem edges_lower {N m s : ℕ} (hm1 : 1 ≤ m) (hN : 3 * m + 2 ≤ N) (hs : s
     refine (mem_sdiff.1 (hTH h)).2 (hKX (mem_image.2 ⟨(a, b), mem_offDiag.2 ⟨?_, ?_, hab⟩, rfl⟩))
     · exact mem_filter.2 ⟨mem_univ _, ha⟩
     · exact mem_filter.2 ⟨mem_univ _, hb⟩
+
+/-- **Lower bound.** If `s.choose 2 ≤ m` and `N ≥ 3m + 2`, the factor `s` cannot be improved. -/
+theorem edges_lower {N m s : ℕ} (hm1 : 1 ≤ m) (hN : 3 * m + 2 ≤ N) (hs : s.choose 2 ≤ m)
+    (hs1 : 1 ≤ s) {η : ℝ} (hη : 0 < η) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : MetricSpace V)
+      (H C : Finset (Sym2 V)), Fintype.card V = N ∧ (∀ x ∈ H, ¬ x.IsDiag) ∧
+      #H + m = N.choose 2 ∧ (∃ T, IsTour T ∧ T ⊆ H) ∧ IsTour C ∧ 0 < length C ∧
+      ∀ T, IsTour T → T ⊆ H → (s - η) * length C ≤ length T := by
+  have hs2 : 2 * s ≤ N := by
+    obtain ⟨k, rfl⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
+    have h1 : (k + 1).choose 2 * 2 = (k + 1) * k := by
+      rw [Nat.choose_two_right, Nat.add_sub_cancel]
+      exact Nat.div_mul_cancel (Nat.even_mul_pred_self (k + 1)).two_dvd
+    rcases k with _ | _ | k
+    · omega
+    · omega
+    · nlinarith
+  refine clique_lower (by omega) ?_ hs hs1 hs2 hη
+  obtain ⟨k, rfl⟩ : ∃ k, N = k + 5 := ⟨N - 5, by omega⟩
+  have h1 : (k + 4 + 1).choose 2 * 2 = (k + 4 + 1) * (k + 4) := by
+    rw [Nat.choose_two_right, Nat.add_sub_cancel]
+    exact Nat.div_mul_cancel (Nat.even_mul_pred_self (k + 4 + 1)).two_dvd
+  have h2 : (k + 5) + m ≤ (k + 5).choose 2 := by
+    show (k + 5) + m ≤ (k + 4 + 1).choose 2
+    nlinarith
+  exact h2
 
 end TourSuperclass
 

@@ -5,7 +5,7 @@ Issue #21. H = K_N ∖ M is a Hamiltonian graph, and ρ(H) is the supremum over 
 **Results**
 1. *Cut game.* ρ(H) is the value of a linear program over arc cuts of a cycle. ρ(H) ≤ ⌊N/2⌋ always.
 2. *Minimum degree.* ρ_δ(N) = min(⌊N/2⌋, N−δ) for every δ. The independent-set construction is extremal.
-3. *Missing edges.* Let s be the largest integer with s(s−1)/2 ≤ m. ρ(N; m) = min(⌊N/2⌋, s) for every N ≥ 3 and 1 ≤ m ≤ C(N, 2) − N: the clique is extremal. Machine-checked for N ≥ 3m+2, on paper otherwise.
+3. *Missing edges.* Let s be the largest integer with s(s−1)/2 ≤ m. ρ(N; m) = min(⌊N/2⌋, s) for every N ≥ 3 and 1 ≤ m ≤ C(N, 2) − N: the clique is extremal. Machine-checked in Lean.
 4. *Unique tours.* A uniquely Hamiltonian supergraph of C_0 has at most ⌊N²/4⌋ + 1 edges (Sheehan), attained by an explicit family below. Outerplanar graphs (2N−3 edges) are far from densest.
 5. *Certificates.* Some C_0 ∪ E⁺ is certified by Held–Karp duals exactly when C_0 is an optimal solution of the subtour LP on C_0 ∪ E⁺. Certification can lose edges even when C_0 is optimal.
 
@@ -169,7 +169,7 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 - `search`: an exact search that does not use the proof. 1000 random and adversarial M for each of 20 pairs (N, a) with a ≤ 5 and N ≤ 14. All have a tour with W ≤ a+1, and the clique has none with W ≤ a.
 
 `few_missing.py` runs the proof of Theorem 2 literally and asserts the inequalities it uses. It tests for a low set instead of for a Hamiltonian cycle, so it takes the low-set branches more often than the proof needs to.
-- `proof`: 7200 random and adversarial M with the largest m for s, 2 ≤ s ≤ 7, 2s+2 ≤ n ≤ 2s+5. Parts (a) and (b) and the stripping lemma were reached. Parts (c), (d) and (e) never were, so they rest on the written proof.
+- `proof`: 7200 random and adversarial M with the largest m for s, 2 ≤ s ≤ 7, 2s+2 ≤ n ≤ 2s+5. Parts (a) and (b) and the stripping lemma were reached. Parts (c), (d) and (e) never were, so only the written and Lean proofs cover them.
 - `strip`: the stripping lemma completed 4992 times over starts of both types, 3 ≤ s ≤ 8, with 94 low sets, 19 ordinary blocked paths and 24 that dropped the bonus.
 - `search`: exact search, not using the proof, on 1200 M of the same kind with s ≤ 5.
 
@@ -183,13 +183,16 @@ Exhaustive checks of W ≤ s, using only Theorem 1 and rotation symmetry to cut 
 
 Theorem 1 is machine-checked in Lean, with no `sorry` and standard axioms only: `min_degree_upper` and `min_degree_lower` in `lean/TourSuperclass/Blocking.lean`, using the proposition (`exists_good` in `Insertion.lean`) and Dirac's theorem, also proved there. The upper bound holds for pseudometrics and every tour C. The lower bound gives, for each η > 0, a metric space in which every tour of H costs at least min(⌊N/2⌋, N−δ) − η times some tour.
 
-Theorem 2 for N ≥ 3m+2 is machine-checked too, with standard axioms only: `edges_upper` and `edges_lower` in `lean/TourSuperclass/Edges.lean`. For N ≥ 3m+2 and exactly m missing edges, `edges_upper` gives a tour in H of length at most s times any tour whenever m < (s+1)s/2, and `edges_lower` (m ≥ 1, s ≥ 1, s(s−1)/2 ≤ m) gives metric spaces with ratio at least s − η. The refinement with degeneracy in place of s − 1 is not formalized.
+Theorem 2 is machine-checked for every N, with standard axioms only: `missing_upper` and `missing_lower` in `lean/TourSuperclass/Missing.lean`.
+- `missing_upper`: in a finite pseudometric space, a loopless graph that contains a tour and misses exactly m edges, m < s(s+1)/2, contains a tour of length at most min(⌊N/2⌋, s) times any tour.
+- `missing_lower`: if N ≥ 3, N + m ≤ C(N, 2), s ≥ 1 and s(s−1)/2 ≤ m, then for every η > 0 some metric space has a graph missing exactly m edges that contains a tour, and a tour C of positive length, such that every tour in the graph costs at least (min(⌊N/2⌋, s) − η)·C.
 
-Not formalized: section 1, Theorem 2 for N < 3m+2, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+They use the weight-independent proposition (`few`), the stripping lemma (`Strip.lean`), and Chvátal's theorem with and without a prescribed edge (`Chvatal.lean`). The earlier `edges_upper` and `edges_lower` (N ≥ 3m+2, `Edges.lean`) have a separate proof. The Lean proof needs no bonus: in place of invariant 3 it keeps "fewer than s₀(s₀+1)/2 edges are missing inside R" and "at most s₀(s₀+3)/2 missing edges avoid K", which cover both starts. It found no gap in the written proof. The refinement with degeneracy in place of s − 1 is not formalized.
+
+Not formalized: section 1, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 
-- A Lean proof, or an independent reading, of Theorem 2 for N < 3m+2.
 - For which H with N < 3m+2 does ρ(H) ≤ degeneracy(M) + 1 fail? It can: by LP, N = 6 with M = {01, 14, 15, 25, 35} and N = 7 with M = {02, 12, 13, 14, 25, 26} are trees (degeneracy 1) with ρ = 3. They are the only failures for N = 5, 6, 7 up to isomorphism.
 - The highest minimum degree of a uniquely Hamiltonian graph on N vertices.
 - Certified against safe at larger N, where integrality gaps are common.

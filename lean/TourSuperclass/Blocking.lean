@@ -130,11 +130,13 @@ lemma cost_dist_le (f : ZMod n ≃ V) (t : List V) :
   | nil => simp [carcs]
   | cons x l => have := path l x x; simp only [carcs]; linarith
 
+omit [Fintype V] [DecidableEq V] [PseudoMetricSpace V] in
 lemma arcs_zip (x : V) (l : List V) (y : V) : arcs x l y = (x :: l).zip (l ++ [y]) := by
   induction l generalizing x with
   | nil => rfl
   | cons z l ih => simp [arcs, ih]
 
+omit [Fintype V] [DecidableEq V] [PseudoMetricSpace V] in
 lemma mem_carcs_iff {t : List V} (p : V × V) : p ∈ carcs t ↔
     ∃ (i : ℕ) (h : i < t.length), p = (t[i], t[(i + 1) % t.length]'(Nat.mod_lt _ (by omega))) := by
   have hz : carcs t = t.zip (t.rotate 1) := by

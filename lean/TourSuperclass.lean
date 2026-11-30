@@ -7,3 +7,6 @@ import TourSuperclass.Winding
 import TourSuperclass.Insertion
 import TourSuperclass.Blocking
 import TourSuperclass.Edges
+import TourSuperclass.Chvatal
+import TourSuperclass.Strip
+import TourSuperclass.Missing

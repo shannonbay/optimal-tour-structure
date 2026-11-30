@@ -36,7 +36,7 @@ In this family the failure is small: the best tour inside G'_k is within a facto
 | Is G'_k useful as a tour sparsifier? | [open/tour_sparsifier](open/tour_sparsifier) | [#9](https://github.com/shannonbay/optimal-tour-structure/issues/9) |
 | For which weight classes does C_min ⊆ G'_k always hold? | | [#10](https://github.com/shannonbay/optimal-tour-structure/issues/10) |
 | Does an optimal 3-factor always contain an optimal 2-factor? | [open/k_factors](open/k_factors) | [#11](https://github.com/shannonbay/optimal-tour-structure/issues/11) |
-| How much can missing edges cost the best tour? Exactly min(⌊N/2⌋, N−δ) for minimum degree δ (machine-checked in Lean); for m missing edges exactly the clique bound for every N (machine-checked for N ≥ 3m+2, paper proof below that) | [open/tour_blocking](open/tour_blocking) | [#21](https://github.com/shannonbay/optimal-tour-structure/issues/21) |
+| How much can missing edges cost the best tour? Exactly min(⌊N/2⌋, N−δ) for minimum degree δ (machine-checked in Lean); for m missing edges exactly the clique bound for every N (also machine-checked) | [open/tour_blocking](open/tour_blocking) | [#21](https://github.com/shannonbay/optimal-tour-structure/issues/21) |
 | Fix exactness and reporting problems in the scripts | | [#12](https://github.com/shannonbay/optimal-tour-structure/issues/12) |
 
 ## Running things
