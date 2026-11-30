@@ -1,6 +1,6 @@
 import TourSuperclass.Weights
 
-/-! Lemma 1 is not vacuous: the instance `python counterexample_family.py show 5 3`. -/
+/-! Lemma 1 is not vacuous: the instance `python closed/engulfment/counterexample_family.py show 5 3`. -/
 
 open Finset
 

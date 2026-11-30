@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Brute-force Python experiments testing (and looking for counterexamples to) conjectures about optimal TSP tours in small complete weighted graphs. The original conjecture has been disproved by `instance.json`; the later scripts test variants. `COUNTEREXAMPLE_THEOREM.md` proves that C_min ⊆ G'_k fails for every N ≥ 5 and 3 ≤ k ≤ N−2 (metric weights, unique optima); `counterexample_family.py` builds and checks those instances.
+Brute-force Python experiments testing (and looking for counterexamples to) conjectures about optimal TSP tours in small complete weighted graphs. The original conjecture is disproved; later work tests variants. `README.md` indexes every question by status. `closed/engulfment/COUNTEREXAMPLE_THEOREM.md` proves that C_min ⊆ G'_k fails for every N ≥ 5 and 3 ≤ k ≤ N−2 (metric weights, unique optima); `counterexample_family.py` builds and checks those instances.
 
 - **C_min**: minimum-weight Hamiltonian cycle.
 - **G'_k**: minimum-weight edge set that contains *some* Hamiltonian cycle (not necessarily C_min) and has minimum degree ≥ k. G'_2 is C_min.
@@ -28,39 +28,39 @@ Willingness to try is not a licence to overclaim. Look for counterexamples to yo
 
 ## Commands
 
-The only third-party dependency is `networkx`, plus `scipy` for `counterexample_family.py verify`. There is no build, lint config or test suite. Despite their names, `test_*.py` files and `test_*` functions are experiments, not pytest tests (`test_similarity_stats.py` and `batch_complementary_forbiddance.py` run at import, without a main guard).
+The Python dependency is `networkx`, plus `scipy` for `counterexample_family.py verify`. There is no lint config or test suite; functions named `test_*` are experiments, not pytest tests.
 
-Except for `counterexample_family.py`, scripts take no CLI arguments: edit the parameters in the `__main__` block (or the bottom of the file), then run the script from the repo root, since paths are relative.
+Except for `counterexample_family.py`, scripts take no CLI arguments: edit the parameters in the `__main__` block. They can be run from any directory. Batch output is written next to the script.
 
 ```
-python counterexample_family.py verify       # check the general theorem (needs scipy)
-cd lean; lake exe cache get; lake build       # Lean formalization (Lemma 1, N=5 k=3 instance)
-python verify_counterexample.py              # recheck instance.json (k=3); quick
-python exact-augmentation-harness.py         # one instance, G'_{k-1} vs G'_k
-python test_k_N_minus_2.py                   # one instance, C_min vs G'_{N-2}
-python batch_runner_exact.py                 # batch versions, see below
-python batch_runner_test_k_N_minus_2.py
-python batch_runner_test_3_connectivity.py
+python closed/engulfment/counterexample_family.py verify         # check the general theorem (needs scipy)
+python closed/engulfment/verify_counterexample.py                # recheck instance.json (k=3); quick
+python closed/engulfment/exact-augmentation-harness.py           # one instance, G'_{k-1} vs G'_k
+python closed/k_n_minus_2/run_k_N_minus_2.py                     # one instance, C_min vs G'_{N-2}
+cd lean; lake exe cache get; lake build                          # Lemma 1 and the N=5, k=3 instance
 ```
 
 To run a single batch instance, import the runner and call `generate_complete_graph` plus its test function, with the same `weight_range` and `cluster_params` as its `__main__` block. Those values and the seed and model determine the weights, and they differ between scripts and from the function defaults.
 
 ## Architecture
 
-Each script is standalone: graph generation, cycle enumeration, augmentation search and closed-walk code are copied between files and have diverged. A fix to shared logic must be applied to every copy.
+`closed/<question>/` holds settled questions and `open/<question>/` live ones; a directory moves when its issue closes (update `README.md` too). `tsp_core.py` at the root holds the shared graph generation and exact enumeration; scripts two levels down add the root to `sys.path`.
 
-The main pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` (all cycles, deduplicated by orientation) → for each cycle, enumerate subsets of the remaining edges, keeping *all* optima → compare edge sets (edges are always sorted tuples).
+The pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` → for each cycle, enumerate subsets of the remaining edges, keeping *all* optima → compare edge sets (edges are always sorted tuples).
 
-| Conjecture | Scripts | Output |
-|---|---|---|
-| G'_{k-1} ⊆ G'_k | `tour-superclass-conjecture.py` (original greedy heuristic, not exact), `exact-augmentation-harness.py`, `batch_runner_exact.py` | `batch_results.csv`, `batch_details/` |
-| C_min ⊆ G'_{N-2} | `test_k_N_minus_2.py`, `batch_runner_test_k_N_minus_2.py` | `batch_results_k_N_minus_2.csv`, `batch_details_k_N_minus_2/` |
-| C_min ⊆ min-weight 3-vertex-connected graph containing a tour | `batch_runner_test_3_connectivity.py` | `batch_results_connectivity.csv`, `batch_details_connectivity/` |
-| Optimal 2-factor ⊆ optimal 3-factor (even N) | `batch_runner_k_factors.py` | stdout |
-| Some C_min disjoint from the max-weight perfect matching (even N) | `batch_complementary_forbiddance.py` | stdout |
-| Edge overlap of C_min with the optimal 3-factor | `test_similarity_stats.py` | stdout |
+| Directory | Question |
+|---|---|
+| `closed/engulfment` | G'_{k-1} ⊆ G'_k and C_min ⊆ G'_k, with the general theorem. `tour-superclass-conjecture.py` is the original greedy heuristic, not exact |
+| `closed/k_n_minus_2` | C_min ⊆ G'_{N-2}; C_min disjoint from the max-weight perfect matching (even N) |
+| `closed/three_connectivity` | C_min ⊆ min-weight 3-vertex-connected graph containing a tour |
+| `open/k_factors` | Optimal 2-factor ⊆ optimal 3-factor (even N) |
+| `open/tour_sparsifier` | Edge overlap of C_min with the optimal 3-factor |
 
-Detail JSONs hold `graph_weights` and `result`. `instance.json` has the same format, so `verify_counterexample.py` can check any detail file copied over it (its k=3 is hardcoded).
+Intentionally not on `tsp_core`: `verify_counterexample.py` and `counterexample_family.py` (independent checks), and the greedy, k-factor, matching and overlap scripts (different generators; switching would change results).
+
+Regression check for changes to `tsp_core.py`: regenerate the saved N=6 detail JSONs in memory and compare; all 90 should match exactly. `sort_cycles=False` in `batch_runner_exact.py` preserves the saved order of optima.
+
+Detail JSONs hold `graph_weights` and `result`. `instance.json` is a copy of the engulfment detail N=6, seed 1, metric_euclidean; `verify_counterexample.py` can check any detail file copied over it (its k=3 is hardcoded).
 
 ## Pitfalls
 

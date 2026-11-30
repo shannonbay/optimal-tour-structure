@@ -1,8 +1,8 @@
 """Metric counterexamples to "C_min is contained in G'_k", for all N >= 5, 3 <= k <= N-2.
 
 Construction and proof: COUNTEREXAMPLE_THEOREM.md
-Usage: python counterexample_family.py verify
-       python counterexample_family.py show N k
+Usage: python closed/engulfment/counterexample_family.py verify
+       python closed/engulfment/counterexample_family.py show N k
 `verify` needs scipy for its MILP checks.
 """
 import itertools

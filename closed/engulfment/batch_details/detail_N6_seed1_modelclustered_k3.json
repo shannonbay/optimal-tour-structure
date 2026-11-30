@@ -1,0 +1,46 @@
+{
+  "graph_weights": {
+    "(0, 1)": 6,
+    "(0, 2)": 13,
+    "(0, 3)": 11,
+    "(0, 4)": 6,
+    "(0, 5)": 12,
+    "(1, 2)": 16,
+    "(1, 3)": 14,
+    "(1, 4)": 7,
+    "(1, 5)": 16,
+    "(2, 3)": 3,
+    "(2, 4)": 17,
+    "(2, 5)": 5,
+    "(3, 4)": 15,
+    "(3, 5)": 5,
+    "(4, 5)": 16
+  },
+  "result": {
+    "Gk-1_weight": 47,
+    "Gk_weight": 75,
+    "Gk-1_count": 1,
+    "Gk_count": 4,
+    "stats_Gk-1": {
+      "cycles_examined": 60,
+      "total_enumerations": 30720,
+      "aborted": false
+    },
+    "stats_Gk": {
+      "cycles_examined": 60,
+      "total_enumerations": 30720,
+      "aborted": false
+    },
+    "existential_nesting": true,
+    "universal_nesting": true,
+    "closed_walks_Gk-1": [
+      47
+    ],
+    "closed_walks_Gk": [
+      48,
+      48,
+      50,
+      47
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-Lemma 1 of `COUNTEREXAMPLE_THEOREM.md`: the weighting makes `C` the unique optimal tour
+Lemma 1 of `closed/engulfment/COUNTEREXAMPLE_THEOREM.md`: the weighting makes `C` the unique optimal tour
 and `F` the unique optimal `G'_k`. Edge sets are finsets of unordered pairs.
 -/
 

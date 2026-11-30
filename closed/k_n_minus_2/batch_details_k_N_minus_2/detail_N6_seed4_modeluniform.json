@@ -1,0 +1,128 @@
+{
+  "graph_weights": {
+    "(0, 1)": 8,
+    "(0, 2)": 10,
+    "(0, 3)": 4,
+    "(0, 4)": 13,
+    "(0, 5)": 16,
+    "(1, 2)": 5,
+    "(1, 3)": 3,
+    "(1, 4)": 3,
+    "(1, 5)": 1,
+    "(2, 3)": 13,
+    "(2, 4)": 18,
+    "(2, 5)": 10,
+    "(3, 4)": 2,
+    "(3, 5)": 8,
+    "(4, 5)": 17
+  },
+  "result": {
+    "N": 6,
+    "k": 4,
+    "optimal_tour_cost": 30,
+    "optimal_tour_count": 1,
+    "Gk_weight": 93,
+    "Gk_count": 1,
+    "stats_Gk": {
+      "cycles_examined": 60,
+      "total_enumerations": 30720,
+      "aborted": false
+    },
+    "existential_containment": true,
+    "universal_containment": true,
+    "containment_matrix": [
+      [
+        true
+      ]
+    ],
+    "optimal_tours_edges": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    ],
+    "Gk_edge_sets": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "Gk_closed_walk_costs": [
+      26
+    ],
+    "Gk_hamiltonian_costs": [
+      30
+    ],
+    "optimal_tour_closed_walk_costs": [
+      30
+    ]
+  }
+}

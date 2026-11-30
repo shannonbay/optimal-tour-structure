@@ -1,0 +1,58 @@
+# Optimal Tour Structure
+
+How does an optimal travelling-salesman tour relate to the cheapest graphs that contain a tour? This repository (formerly Tour-Superclass-Conjecture) started from one conjecture about that question, disproved it, and now explores what is true instead.
+
+## The conjecture and what happened to it
+
+In a complete graph on N vertices with weighted edges, let **C_min** be an optimal tour, and let **G'_k** be a minimum-weight edge set that contains some Hamiltonian cycle and has minimum degree at least k. So G'_2 is an optimal tour and G'_{N−1} is the whole graph.
+
+The conjecture was that these graphs nest, G'_2 ⊆ G'_3 ⊆ …, so that C_min could be recovered by working down from the complete graph.
+
+**It is false.** For every N ≥ 5 and 3 ≤ k ≤ N−2 there are metric weights, using only the values 4, 6, 7 and 8, for which both optima are unique and C_min ⊄ G'_k. See [the proof](closed/engulfment/COUNTEREXAMPLE_THEOREM.md).
+
+Status of that result: the proof has not been refereed. Its central lemma and the case N = 5, k = 3 are machine-checked in [Lean](lean/). Computer checks independent of the proof cover every k for N ≤ 12.
+
+In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. How large the gap can be is the main open question.
+
+## Closed questions
+
+| Question | Answer | Where | Issue |
+|---|---|---|---|
+| Is C_min always contained in G'_k? | No, for every N ≥ 5 and 3 ≤ k ≤ N−2 | [closed/engulfment](closed/engulfment) | [#13](https://github.com/shannonbay/optimal-tour-structure/issues/13) |
+| Is it contained when k = N−2? Is C_min disjoint from the maximum-weight matching? | No; these are essentially one question | [closed/k_n_minus_2](closed/k_n_minus_2) | [#14](https://github.com/shannonbay/optimal-tour-structure/issues/14) |
+| Does the cheapest 3-connected graph containing a tour contain C_min? | No (checked for small N) | [closed/three_connectivity](closed/three_connectivity) | [#15](https://github.com/shannonbay/optimal-tour-structure/issues/15) |
+| Does recursive nesting give a polynomial-time TSP algorithm? | This approach is ruled out | (argument in issue) | [#16](https://github.com/shannonbay/optimal-tour-structure/issues/16) |
+
+## Open questions
+
+| Question | Where | Issue |
+|---|---|---|
+| Formalize the rest of the theorem in Lean | [lean](lean) | [#3](https://github.com/shannonbay/optimal-tour-structure/issues/3) |
+| Independent review and literature search | | [#4](https://github.com/shannonbay/optimal-tour-structure/issues/4) |
+| How much worse than C_min can the best tour inside G'_k be? | | [#5](https://github.com/shannonbay/optimal-tour-structure/issues/5) |
+| Are there planar Euclidean counterexamples for every (N, k)? | | [#6](https://github.com/shannonbay/optimal-tour-structure/issues/6) |
+| Which individual steps G'_{k−1} ⊆ G'_k can fail? | | [#7](https://github.com/shannonbay/optimal-tour-structure/issues/7) |
+| Does the 3-connectivity counterexample work for all N? | | [#8](https://github.com/shannonbay/optimal-tour-structure/issues/8) |
+| Is G'_k useful as a tour sparsifier? | [open/tour_sparsifier](open/tour_sparsifier) | [#9](https://github.com/shannonbay/optimal-tour-structure/issues/9) |
+| For which weight classes does C_min ⊆ G'_k always hold? | | [#10](https://github.com/shannonbay/optimal-tour-structure/issues/10) |
+| Does an optimal 3-factor always contain an optimal 2-factor? | [open/k_factors](open/k_factors) | [#11](https://github.com/shannonbay/optimal-tour-structure/issues/11) |
+| Fix exactness and reporting problems in the scripts | | [#12](https://github.com/shannonbay/optimal-tour-structure/issues/12) |
+
+## Running things
+
+Python scripts need `networkx` (`scipy` too for the first command below).
+
+```
+python closed/engulfment/counterexample_family.py verify
+python closed/engulfment/counterexample_family.py show 5 3
+python closed/engulfment/verify_counterexample.py
+```
+
+Lean, from the `lean/` directory (the Mathlib cache needs several GB):
+
+```
+lake exe cache get
+lake build
+```
+
+When a question is settled, move its directory from `open/` to `closed/`, record the evidence in its issue, and update the tables above.

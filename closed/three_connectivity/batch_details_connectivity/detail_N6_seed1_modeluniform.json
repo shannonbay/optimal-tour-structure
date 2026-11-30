@@ -1,0 +1,107 @@
+{
+  "graph_weights": {
+    "(0, 1)": 9,
+    "(0, 2)": 37,
+    "(0, 3)": 49,
+    "(0, 4)": 5,
+    "(0, 5)": 17,
+    "(1, 2)": 8,
+    "(1, 3)": 32,
+    "(1, 4)": 49,
+    "(1, 5)": 29,
+    "(2, 3)": 31,
+    "(2, 4)": 42,
+    "(2, 5)": 25,
+    "(3, 4)": 14,
+    "(3, 5)": 7,
+    "(4, 5)": 32
+  },
+  "result": {
+    "N": 6,
+    "test_type": "3-Connectivity",
+    "optimal_tour_cost": 68,
+    "optimal_tour_count": 1,
+    "G_conn3_weight": 159,
+    "G_conn3_count": 1,
+    "stats": {
+      "cycles_examined": 60,
+      "total_enumerations": 13842,
+      "aborted": false
+    },
+    "existential_containment": true,
+    "universal_containment": true,
+    "containment_matrix": [
+      [
+        true
+      ]
+    ],
+    "optimal_tours_edges": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    ],
+    "G_conn3_edge_sets": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    ]
+  }
+}

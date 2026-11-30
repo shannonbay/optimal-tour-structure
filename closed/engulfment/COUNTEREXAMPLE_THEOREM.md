@@ -60,7 +60,7 @@ In these examples R has N−2 edges of weight 4 and two of weight 6, so it costs
 
 ## Verification
 
-`python counterexample_family.py verify` checks:
+`python closed/engulfment/counterexample_family.py verify` checks:
 - the hypotheses of Lemma 1 for all 666 pairs with 5 ≤ N ≤ 40;
 - both optima and their uniqueness by exhaustive search, for all k with N ≤ 7;
 - the same by Held–Karp and MILP, for all k with N ≤ 12.

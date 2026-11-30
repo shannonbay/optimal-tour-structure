@@ -2,6 +2,7 @@
 import json
 import itertools
 import math
+from pathlib import Path
 import networkx as nx
 
 def load_instance(path="instance.json"):
@@ -122,7 +123,7 @@ def print_edges(edges):
     return ", ".join(sorted([f"{u}-{v}" for u,v in edges]))
 
 def main():
-    weights, result = load_instance("instance.json")
+    weights, result = load_instance(Path(__file__).resolve().parent / "instance.json")
     G = build_graph(weights)
     print(f"Nodes: {list(G.nodes())}\n")
     cycles = all_hamiltonian_cycles(G)
