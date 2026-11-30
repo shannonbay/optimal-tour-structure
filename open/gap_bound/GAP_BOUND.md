@@ -94,4 +94,6 @@ Several searches on 30 November 2026 found none of these results. That is weak e
 - Gupta, Sohrabi and Tunçel, *Approximating graphic TSP by b-matchings* ([arXiv:2611.13585](https://arxiv.org/abs/2611.13585)), concerns Eulerian multigraphs and LP bounds rather than tours inside factors.
 - Not yet checked: both papers in full, work citing the first, the literature on moat packing and nearest-neighbour lower bounds for TSP (the lemma may be known there), and Baburin–Gimadi on maximum-weight connected factors.
 
-Not refereed or formalized.
+## Verification status
+
+Result 4 and the nearest-neighbour lemma are machine-checked in Lean (`tour_le_two_k` and `sum_radius_le` in `lean/TourSuperclass/Gap.lean`), for pseudometrics and, for result 4, k ≥ 2. The Lean proof of the lemma replaces the shortcutting step with disjoint moats. Results 1 to 3 (lower bound, chord bounds, exact values) are not formalized. Nothing here has been refereed.
