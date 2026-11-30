@@ -17,58 +17,39 @@ def dist_edges(n, s):
     return {E(i, (i + s) % n) for i in range(n)}
 
 
-def even_mixed(n, r):
-    """r-regular graph (r even, n >= 7) with no distance-1 edge, mixed at distance 2."""
-    J = (dist_edges(n, 2) - {E(0, 2), E(3, 5)}) | {E(0, 3), E(2, 5)}
-    for s in range(4, 4 + (r - 2) // 2):
-        J |= dist_edges(n, s)
-    return J
+def harary(n, k):
+    """Harary graph: differences 1..k//2, plus n//2 if k is odd. Min degree k."""
+    F = set().union(*(dist_edges(n, d) for d in range(1, k // 2 + 1)))
+    if k % 2:
+        F |= {E(i, (i + n // 2) % n) for i in range((n + 1) // 2)}
+    return F
 
 
-def matching_mixed(n):
-    """Mixed perfect matching (n even), or near-perfect missing n-1 (n odd). n >= 6."""
-    h = n // 2
-    base = {E(i, i + h) for i in range(h)} - {E(0, h), E(2, h + 2)}
-    return base | {E(0, 2), E(h, h + 2)}
+def construction(n, k):
+    """Return (F, a, L): {a, a+L} is an edge of F and its shift {a-1, a+L-1} is not.
 
-
-def chords(n, r):
-    """Min degree r, ceil(rn/2) edges, no distance-1 edge, mixed at distance 2."""
-    allowed = {E(*f) for f in itertools.combinations(range(n), 2)} - dist_edges(n, 1)
-    if n == 5:
-        return allowed - {E(0, 2), E(1, 3)}
-    if r == n - 4:
-        return allowed - matching_mixed(n)
-    if r == 1:
-        M = matching_mixed(n)
-        return M if n % 2 == 0 else M | {E(n - 1, n // 2)}
-    if r % 2 == 0:
-        return even_mixed(n, r)
-    if n % 2 == 0:
-        return allowed - even_mixed(n, n - 3 - r)
-    # n, r odd, 3 <= r <= n-6: add alternate edges of the distance-s Hamiltonian cycle
-    s = (n - 1) // 2
-    ring = [i * s % n for i in range(n)]
-    return even_mixed(n, r - 1) | {E(ring[i], ring[(i + 1) % n]) for i in range(0, n, 2)}
+    The same construction as `counterexample` in lean/TourSuperclass/Counterexample.lean.
+    """
+    F = harary(n, k)
+    if n % 2 and k % 2:
+        return F, 0, n // 2
+    s, t = (k // 2, k // 2 + 1) if k % 2 == 0 else (n // 2, (k + 1) // 2)
+    F = (F - {E(0, s), E(t, s + t)}) | {E(0, t), E(s, s + t)}
+    return F, 1, s
 
 
 def build(n, k):
     """Return (weights, C, F): C the unique optimal tour, F the unique optimal G'_k."""
     assert n >= 5 and 3 <= k <= n - 2
-    J = chords(n, k - 2)
-    ring = dist_edges(n, 1)
-    F = J | ring
-    for x in range(n):
-        for d in (1, -1):
-            def q(i):
-                return (x + d * i) % n
-            e = E(q(0), q(2))
-            if E(q(-1), q(1)) in J and e not in J:
-                P = (ring - {E(q(1), q(2)), E(q(0), q(-1))}) | {E(q(-1), q(1))}
-                W = {f: 7 if f == e else 4 if f in P else 6 if f in F else 8
-                     for f in itertools.combinations(range(n), 2)}
-                return W, P | {e}, F
-    raise AssertionError("no mixed position")
+    F, a, L = construction(n, k)
+
+    def q(i):
+        return (a + i) % n
+    e = E(q(-1), q(L - 1))
+    C = (dist_edges(n, 1) - {E(q(-1), q(0)), E(q(L - 1), q(L))}) | {E(q(0), q(L)), e}
+    W = {f: 7 if f == e else 4 if f in C else 6 if f in F else 8
+         for f in itertools.combinations(range(n), 2)}
+    return W, C, F
 
 
 def is_ham_cycle(n, edges):

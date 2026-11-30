@@ -88,11 +88,25 @@ These are numerical LP values, identified with the nearby fraction.
 
 ## Related work
 
-Several searches on 30 November 2026 found none of these results. That is weak evidence of novelty: only search summaries were seen, apart from partial readings of two papers.
+None of the literature read contains these results. That is moderate evidence of novelty at best: the most relevant older papers could not be obtained or read (listed below).
 
-- Cornelissen, Hoeksma, Manthey, Narayanaswamy and Rahul, *Approximability of Connected Factors* ([arXiv:1310.2387](https://arxiv.org/abs/1310.2387)), study minimum-weight connected d-regular subgraphs under the triangle inequality. They compare optimal *values* (for example w(TSP) ≤ w(d-RCS) for even d, with monotonicity in d failing for odd d) and use edge-exchange repairs. In the parts read there is no bound on the best tour *inside* a minimum-weight factor.
-- Gupta, Sohrabi and Tunçel, *Approximating graphic TSP by b-matchings* ([arXiv:2611.13585](https://arxiv.org/abs/2611.13585)), concerns Eulerian multigraphs and LP bounds rather than tours inside factors.
-- Not yet checked: both papers in full, work citing the first, the literature on moat packing and nearest-neighbour lower bounds for TSP (the lemma may be known there), and Baburin–Gimadi on maximum-weight connected factors.
+**Read in full**
+- Cornelissen, Hoeksma, Manthey, Narayanaswamy and Rahul, *Approximability of Connected Factors* ([arXiv:1310.2387v1](https://arxiv.org/abs/1310.2387); the journal version was not accessible). Minimum-weight connected d-regular subgraphs (d-RCS) of metric graphs. It compares optimal values and does not discuss containing the optimal tour, minimum degree k, or tours inside a factor. Two results are close in spirit:
+  - Lemma 2.1(9): for every odd d ≥ 5 there are instances with w((d−2)-RCS) ≥ ((d+2)/d)·w(d-RCS). Since weights are non-negative, this implies (our inference) that optimal solutions of that problem are not nested. It is a different problem, where degrees are exact and only connectivity is required.
+  - Lemma 2.1(4): w(TSP) ≤ w(d-RCS) for even d.
+- Hougardy and Wilde, *On the Nearest Neighbor Rule for the Metric TSP* ([arXiv:1401.2071](https://arxiv.org/abs/1401.2071)): nothing relevant beyond citing Rosenkrantz, Stearns and Lewis.
+
+**Read in part**
+- Pritchard, *Nearest neighbor network traversal* ([arXiv:cs/0702114](https://arxiv.org/abs/cs/0702114)), Lemma 2.3: in a greedy nearest-neighbour traversal, at most C/j steps have cost at least j, where C is the optimal cost. The same scale-by-scale packing idea as our nearest-neighbour lemma, for a different quantity; summed over scales it loses a logarithm.
+- Chan, Fung, Lau and Yung, *Degree bounded network design with metric costs* (SIAM J. Comput. 2011): introduction and keyword search only. Approximation algorithms; no nearest-neighbour bound or tour-containment statement found.
+- Gupta, Sohrabi and Tunçel, *Approximating graphic TSP by b-matchings* ([arXiv:2611.13585](https://arxiv.org/abs/2611.13585)): Eulerian multigraphs and LP bounds.
+
+**Not read, and the most likely places for prior art**
+- Rosenkrantz, Stearns and Lewis, *An analysis of several heuristics for the traveling salesman problem* (SIAM J. Comput. 1977). From memory, its key lemma bounds sums of vertex labels l_p with d(p,q) ≥ min(l_p, l_q) by the optimal tour. The nearest-neighbour lemma here uses closely related packing, and may be known or an easy consequence.
+- Cheriyan and Vetta, *Approximation algorithms for network design with metric costs* (STOC 2005, SIAM J. Discrete Math. 2007). Obtained, but the text layer was unreadable. From memory, its lower bounds use each node's nearest neighbours.
+- Bienstock, Brickell and Monma, *On the structure of minimum-weight k-connected spanning networks*, and Monma, Munson and Pulleyblank, *Minimum-weight two-connected spanning networks* (both 1990). Relevant to the 3-connectivity variant. Not accessible.
+- Papers citing the first one (OpenAlex lists six, one of them a whole proceedings volume). Two abstracts were available and are unrelated. Not assessed: *On the Complexity Landscape of Connected f-Factor Problems*; *Approximating bounded-degree spanning trees and connected factors with leaves*; *On PTAS for the Geometric Maximum Connected k-Factor Problem*.
+- Baburin and Gimadi on maximum-weight connected factors.
 
 ## Verification status
 
