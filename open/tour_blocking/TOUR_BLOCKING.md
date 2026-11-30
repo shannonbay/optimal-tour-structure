@@ -5,7 +5,7 @@ Issue #21. H = K_N ∖ M is a Hamiltonian graph, and ρ(H) is the supremum over 
 **Results**
 1. *Cut game.* ρ(H) is the value of a linear program over arc cuts of a cycle. ρ(H) ≤ ⌊N/2⌋ always.
 2. *Minimum degree.* ρ_δ(N) = min(⌊N/2⌋, N−δ) for every δ. The independent-set construction is extremal.
-3. *Missing edges.* Let s be the largest integer with s(s−1)/2 ≤ m. ρ(N; m) = s for 1 ≤ m and N ≥ 3m+2: K_s is extremal. For every Hamiltonian H, ρ(H) ≤ 4√m + 1.
+3. *Missing edges.* Let s be the largest integer with s(s−1)/2 ≤ m. ρ(N; m) = min(⌊N/2⌋, s) for every N ≥ 3 and 1 ≤ m ≤ C(N, 2) − N: the clique is extremal. Machine-checked for N ≥ 3m+2, on paper otherwise.
 4. *Unique tours.* A uniquely Hamiltonian supergraph of C_0 has at most ⌊N²/4⌋ + 1 edges (Sheehan), attained by an explicit family below. Outerplanar graphs (2N−3 edges) are far from densest.
 5. *Certificates.* Some C_0 ∪ E⁺ is certified by Held–Karp duals exactly when C_0 is an optimal solution of the subtour LP on C_0 ∪ E⁺. Certification can lose edges even when C_0 is optimal.
 
@@ -56,11 +56,63 @@ Let |S| ≥ 2a+4. Write M(x) for the non-neighbours of x. A *state* is a cycle U
 
 ## 3. Missing edges
 
-**Theorem 2.** Let s be the largest integer with s(s−1)/2 ≤ m. Then ρ(N; m) = s for every m ≥ 1 and N ≥ 3m+2. More precisely, ρ(H) ≤ deg(M) + 1 for every M with m edges, where deg(M) is the degeneracy of M.
+**Theorem 2.** Let s be the largest integer with s(s−1)/2 ≤ m. Then ρ(N; m) = min(⌊N/2⌋, s) for every N ≥ 3 and every m with 1 ≤ m ≤ C(N, 2) − N (for larger m no H is Hamiltonian). Moreover, if H is Hamiltonian, m < s(s+1)/2 and N ≥ 2s, then for *every* tour C, H has a Hamiltonian cycle with W ≤ s.
 
-*Proof.* Let D = deg(M). A subgraph of minimum degree D has at least D(D+1)/2 edges, so D+1 ≤ s. The clique K_s gives the lower bound (extra edges only increase ρ).
+In particular ρ(N; m) < √(2m) + 1 for every N.
 
-Let B be the set of vertices of degree 0 in M, and g(p) the degree of p in M. The other 2m − g(p) edge-ends of M lie outside p, so at most 1 + 2m − g(p) vertices are outside B. Hence |B| ≥ m + 1 + g(p) ≥ 2g(p) + 1 for every p.
+**Lower bound.** Let s' = min(⌊N/2⌋, s). Since s' ≤ N/2, some tour avoids all edges inside a set of s' vertices. Delete those s'(s'−1)/2 ≤ m edges and then any others outside the tour, m in all. Section 2's cut metric gives ratio at least s'.
+
+**Upper bound.** If ⌊N/2⌋ ≤ s, section 2 gives ⌊N/2⌋. Otherwise N ≥ 2s+2, and the following proposition applies.
+
+**Proposition.** Let P(n, s) say: if n ≥ max(3, 2s) points lie on the circle, s ≥ 1, and H is a Hamiltonian graph on them missing m < s(s+1)/2 edges, then H has a Hamiltonian cycle with W ≤ s. P(n, s) holds for all n, s.
+
+The proof is by induction on n. If n ≤ 2s+1, reverse any Hamiltonian cycle if necessary. If M has maximum degree ≤ s−1, use section 2's proposition with a = s−1. So from now on n = 2s+2+k with k ≥ 0, and v is a vertex of largest M-degree g(v) ≥ s. Write d = n−1−g(v) for its degree in H, which is the minimum degree. Since m ≥ s, s ≥ 2. "Degree" without qualification means degree in H, and *gain(K)* is the number of missing edges that touch K.
+
+Let L(t) = L_s(t) = ts − t(t−1)/2. Three facts:
+- L(s) = L(s+1) = s(s+1)/2 > m, and L_s(t) + L_{s−t}(u) = L_s(t+u).
+- If gain(K) ≥ L(t), then at most (s−t)(s−t+1)/2 − 1 missing edges avoid K.
+- (Chvátal) A non-Hamiltonian graph on p ≥ 3 vertices has i vertices of degree ≤ i, for some 1 ≤ i < p/2 (call them a *low set*). They touch at least i(p−1−i) − i(i−1)/2 missing edges.
+
+**Cost of a path.** A path x…y of j ≥ 2 vertices, in one of its two directions, can be put into a step z→z' (z ~ x, y ~ z') raising W by at most f(j) = ⌊j/2⌋ + 1. *Proof.* Closing the path up by y→x gives winding w one way and j−w the other, so choose the direction with w ≤ ⌊j/2⌋. And d(z, x) + d(y, z') − d(z, z') ≤ d(z', x) + d(y, z') ≤ d(y, x) + N. ∎
+
+**Low sets are small.** Suppose s₀ ≥ 1, and a graph on p ≥ 2s₀+2 vertices misses fewer than s₀(s₀+1)/2 edges and has a low set of i vertices. Then 2i ≤ s₀. *Proof.* φ(i) = i(p−1−i) − i(i−1)/2 is concave in i. At i = (p−1)/2 it is (p²−1)/8, and at i = (s₀+1)/2 it is (s₀+1)/2·(p − (3s₀+5)/4) ≥ (s₀+1)(5s₀+3)/8. Both are at least s₀(s₀+1)/2. ∎
+
+**Stripping lemma.** H has a Hamiltonian cycle with W ≤ s if one of these holds:
+- (A) some set B of b vertices has gain(B) ≥ L(2b), where 2 ≤ 2b ≤ s+1;
+- (B) a Hamiltonian cycle of H contains a path y, v, y' with gain({y, v, y'}) ≥ L(2) = 2s−1 and g(v) ≥ s.
+
+*Proof.* Let Q be any Hamiltonian cycle of H, in case (B) the given one. Keep a set X of vertices, a core K ⊆ X, and integers b, q. Let t = 2b+q, R the complement of X, n₀ = |R|, s₀ = s−t. Initially q = 0, K = B (in (B), K = {v} and b = 1), and X is K with its Q-neighbours. The components of X along Q are called *paths*. The invariants are
+1. |X| ≤ 3b+2q, there are at most b paths, and the costs f(j) of the paths sum to at most t;
+2. no end of a path is in K;
+3. gain ≥ L(t), where gain means gain(K), or in case (B), until it is dropped below, gain(K ∪ {y, y'}).
+
+Adding a vertex and its Q-neighbours to X raises the total cost by at most 2, whether the new vertices start, extend or merge paths, since (j+1)/2 ≤ f(j) ≤ j/2+1. By 3 and m < L(s) = L(s+1), t is neither s nor s+1. It will be seen that t never jumps past s, so t ≤ s−1. Hence s₀ ≥ 1, and n₀ ≥ 2s+2+k−3b−2q = 2s₀+2+k+b. By 3, fewer than s₀(s₀+1)/2 edges are missing inside R.
+
+*Step 1: H[R] has a low set I, |I| = i.* Add I to K, I and its Q-neighbours to X, and i to b. By the previous paragraph 2i ≤ s₀, so t ≤ s. The new gain lies inside R. It is enough that i(n₀−1−i) − i(i−1)/2 ≥ L_{s₀}(2i) = 2is₀ − i(2i−1). As n₀ ≥ 2s₀+2+k+b, the difference is at least i(k+b+½) + i²/2 > 0.
+
+*Step 2: no low set, but some path with ends x, y has at least n₀−b+1 missing edges from {x, y} to R.* Add x, y to K, the next vertex of Q beyond each end to X (they are distinct and in R, as n₀ ≥ 4), and 1 to q. A path that grows by two vertices, or also merges with others, raises the total cost by at most 1. The missing edges counted join R to {x, y}, which is outside K, so they are new. There are at least n₀−b+1 ≥ 2s₀+3+k of them, and s₀ = L_{s₀}(1) are needed.
+
+*Step 3: neither.* R shrinks at each step, so this is reached. H[R] is Hamiltonian, and by induction (n₀ ≥ 2s₀) it has a Hamiltonian cycle T with W(T) ≤ s₀. Each path is blocked from at most n₀−b of the n₀ steps of T, and there are at most b paths, so distinct steps can be assigned greedily. The result has W ≤ s₀ + t = s.
+
+*The bonus in case (B).* When Step 2 is first applied to a path with y or y' as an end, the edges it counts may be among those already counted at y, y'. From that moment, stop counting the gain at {y, y'}. Invariant 3 still holds: let Φ = gain(K) − L(t) + s₀, without the bonus. Initially Φ ≥ s − (2s−1) + (s−2) = −1. Step 1 changes Φ by at least i(k+b+½) + i²/2 − 2i ≥ 0, because b, i ≥ 1. Other Steps 2 change it by at least (s₀+3+k) − 1 > 0. So just after the step in question, gain(K) − L(t) ≥ Φ + 3 + k ≥ 2, with Φ taken just before it. ∎
+
+**Conclusion of the proposition.**
+
+(a) *d ≤ k+2.* gain({v}) = n−1−d ≥ 2s−1 = L(2). Use (A).
+
+(b) *d ≥ k+3, and H−{v, y} is Hamiltonian for y = y₁ or y_d,* where y₁, …, y_d are the neighbours of v in order around the circle starting from v. Take y = y₁. H−{v, y₁} misses at most m − s < s(s−1)/2 edges, and n−2 ≥ 2(s−1), so by induction it has a cycle T' with W ≤ s−1. Let x be another neighbour of v and x→x⁺ its step. If y₁ ~ x⁺, replace the step by x, v, y₁, x⁺. The circular order is x, v, y₁, so d(x, v) + d(v, y₁) + d(y₁, x) = N, and the growth d(x, v) + d(v, y₁) + d(y₁, x⁺) − d(x, x⁺) is at most N. This gives W ≤ s. Otherwise y₁ has at least d−1 non-neighbours, the vertices x⁺. In the same way, putting y_d, v into the step before x finishes the proof unless g(y_d) ≥ d−1.
+
+(c) *d ≥ k+3, and H−{v, y} is not Hamiltonian* (y = y₁ or y_d). It has a low set I of i vertices. They have degree ≤ i+2 in H, so d ≤ i+2. Let B = {v} ∪ I: gain(B) ≥ (i+1)(n−3−i) − i(i−1)/2, which exceeds L(2i+2) by at least (i+1)(k+i) − i(i−1)/2 > 0. "Low sets are small" for s−1 and n−2 gives 2i ≤ s−1, so 2|B| ≤ s+1. Use (A).
+
+(d) *Otherwise g(y₁), g(y_d) ≥ d−1.* At most one missing edge joins y₁ and y_d, so gain({y_d, v, y₁}) ≥ (n−1−d) + 2(d−1) − 1 = 2s+k+d−2 ≥ 2s−1. If H has a Hamiltonian cycle containing the path y_d, v, y₁, use (B).
+
+(e) *If it does not,* let G be H−v with the edge y₁y_d added if absent, p = n−1 vertices. G has no Hamiltonian cycle through that edge. Join non-adjacent pairs with degree sum ≥ p+1 repeatedly. This does not create one (Bondy–Chvátal: there are at least two places to cross over, and one is not the fixed edge), so the result is not complete. In it take a non-adjacent pair u, w with the largest degree sum, deg u ≤ deg w. The sum is at most p, so deg u ≤ p/2. Every non-neighbour of w has degree ≤ deg u, and there are p−1−deg w ≥ deg u − 1 of them. So with i = deg u − 1 ≥ d−2 ≥ 1 there are i vertices of degree ≤ i+1 in H−v, and i ≤ (n−3)/2. They have degree ≤ i+2 in H, so d ≤ i+2, and gain({v} ∪ I) is bounded as in (c). To use (A), 2i ≤ s−1 is needed. The i vertices touch at least ψ(i) = i(n−3−i) − i(i−1)/2 missing edges of H−v, which has at most s(s−1)/2 − 1. ψ is concave, and at i = (n−3)/2 and i = s/2 it is at least (4s²−1)/8 and s(5s−2)/8. Both are at least s(s−1)/2, so i < s/2. ∎
+
+**Remark.** When m ≤ n−3, part (b) alone suffices, for any d: H−{v, y₁} misses at most m−s ≤ n−5 edges, so it is Hamiltonian (Ore), and g(v) + g(y₁) ≥ (n−1−d) + (d−1) = n−2 > m is impossible.
+
+**Degeneracy.** For N ≥ 3m+2 the clique bound can be sharpened: ρ(H) ≤ D+1, where D is the degeneracy of M. A subgraph of minimum degree D has at least D(D+1)/2 edges, so D+1 ≤ s.
+
+*Proof.* Let B be the set of vertices of degree 0 in M, and g(p) the degree of p in M. The other 2m − g(p) edge-ends of M lie outside p, so at most 1 + 2m − g(p) vertices are outside B. Hence |B| ≥ m + 1 + g(p) ≥ 2g(p) + 1 for every p.
 
 Start with B, in C order: W = 1. Add the other vertices so that each v has at most D non-neighbours among the vertices already present. Keep W ≤ D+1.
 - If W ≤ D, insert v into a step with both ends adjacent to it. At most 2g(v) < |B| steps are excluded.
@@ -68,13 +120,9 @@ Start with B, in C order: W = 1. Add the other vertices so that each v has at mo
 
 (The first version of this proof excluded at most m+1 steps, which is wrong when p = q. The bound on |B| repairs it.)
 
-**Any N.** For every Hamiltonian H, ρ(H) ≤ 4√m + 1. Let τ = 2√m, a = ⌊τ⌋ and B = {v : deg_M(v) > τ}, so |B| ≤ 2m/τ. Every edge costs at most w/2, where w = w(C_min). If N ≤ 4|B| + 2a + 2, then ρ ≤ N/2 ≤ 2|B| + a + 1. Otherwise:
-1. Take a Hamiltonian cycle Q of H. The Q-edges meeting B form at most |B| paths with ends outside B, with at most 2|B| edges.
-2. Chain them through link vertices. Each link must avoid at most 2a non-neighbours of the ends it joins, so it exists.
-3. The rest R has |R| ≥ N − 4|B| ≥ 2a+3, so by Theorem 1 H[R] has a tour of cost at most (a+1)w.
-4. Open that tour at an edge whose first end is adjacent to the start of the chain and whose second is adjacent to its end. At most 2a < |R| edges are excluded.
+**Failed approaches.** Deleting the high-degree vertices of M and reinserting the Q-paths around them costs 2 for each isolated one, while its missing edges may pay for little more than 1. This is why v is treated separately in (b) to (e). Fixing the deleted set in advance does not work either: what remains need not be Hamiltonian, and a path can have ends that fit nowhere. Both failures produce many new missing edges, which is what Steps 1 and 2 use.
 
-At most 4|B| edges are added, costing at most 2|B|w. So ρ ≤ 2|B| + a + 1 ≤ 4√m + 1. ∎
+An earlier bound, ρ ≤ 4√m + 1 for every Hamiltonian H, is superseded.
 
 ## 4. Uniquely Hamiltonian supergraphs
 
@@ -114,11 +162,18 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 - a = 1 with N = 8, 9 and a = 2 with N = 8, over all edge-maximal M, also agree with Theorem 1.
 - Mixed cuts beat every single cut for 5 graphs H on 6 vertices and 29 on 7, but never at the maximum.
 
-`insertion.py` runs the proof of Theorem 2, and an earlier version of the proof of Theorem 1, literally and asserts the inequalities they use.
+`insertion.py` runs the degeneracy argument of section 3, and an earlier version of the proof of Theorem 1, literally and asserts the inequalities they use.
 - `degree`: 6000 random and adversarial M, 1 ≤ a ≤ 9, N from 2a+4. Every tour had W ≤ a+1.
 - `stuck`: the stuck state never arose in those runs, so 20000 were built directly (4 ≤ b ≤ 10). All were resolved, with segments of 1 to 7 vertices; about 91% had c = 1.
 - `edges`: 20000 M with 1 ≤ m ≤ 15 and N = 3m+2. Every tour had W ≤ degeneracy + 1.
 - `search`: an exact search that does not use the proof. 1000 random and adversarial M for each of 20 pairs (N, a) with a ≤ 5 and N ≤ 14. All have a tour with W ≤ a+1, and the clique has none with W ≤ a.
+
+`few_missing.py` runs the proof of Theorem 2 literally and asserts the inequalities it uses. It tests for a low set instead of for a Hamiltonian cycle, so it takes the low-set branches more often than the proof needs to.
+- `proof`: 7200 random and adversarial M with the largest m for s, 2 ≤ s ≤ 7, 2s+2 ≤ n ≤ 2s+5. Parts (a) and (b) and the stripping lemma were reached. Parts (c), (d) and (e) never were, so they rest on the written proof.
+- `strip`: the stripping lemma completed 4992 times over starts of both types, 3 ≤ s ≤ 8, with 94 low sets, 19 ordinary blocked paths and 24 that dropped the bonus.
+- `search`: exact search, not using the proof, on 1200 M of the same kind with s ≤ 5.
+
+Exhaustive checks of W ≤ s, using only Theorem 1 and rotation symmetry to cut down the cases: every M with m = 2 and N = 6, 7; with m = 5 and N = 8 to 11; and with m = 9 and N = 10 (55,545,462 M with at least 4 missing edges at vertex 0). Smaller m with the same s follow by deleting more edges outside a tour. This used a throwaway Rust program that is not in the repository.
 
 `layout_check.py` belongs to the superseded block argument.
 
@@ -128,13 +183,13 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 
 Theorem 1 is machine-checked in Lean, with no `sorry` and standard axioms only: `min_degree_upper` and `min_degree_lower` in `lean/TourSuperclass/Blocking.lean`, using the proposition (`exists_good` in `Insertion.lean`) and Dirac's theorem, also proved there. The upper bound holds for pseudometrics and every tour C. The lower bound gives, for each η > 0, a metric space in which every tour of H costs at least min(⌊N/2⌋, N−δ) − η times some tour.
 
-Theorem 2 is machine-checked too, with standard axioms only: `edges_upper` and `edges_lower` in `lean/TourSuperclass/Edges.lean`. For N ≥ 3m+2 and exactly m missing edges, `edges_upper` gives a tour in H of length at most s times any tour whenever m < (s+1)s/2, and `edges_lower` (m ≥ 1, s ≥ 1, s(s−1)/2 ≤ m) gives metric spaces with ratio at least s − η. The refinement with degeneracy in place of s − 1 is not formalized.
+Theorem 2 for N ≥ 3m+2 is machine-checked too, with standard axioms only: `edges_upper` and `edges_lower` in `lean/TourSuperclass/Edges.lean`. For N ≥ 3m+2 and exactly m missing edges, `edges_upper` gives a tour in H of length at most s times any tour whenever m < (s+1)s/2, and `edges_lower` (m ≥ 1, s ≥ 1, s(s−1)/2 ≤ m) gives metric spaces with ratio at least s − η. The refinement with degeneracy in place of s − 1 is not formalized.
 
-Not formalized: section 1, the 4√m bound, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+Not formalized: section 1, Theorem 2 for N < 3m+2, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 
-- Fixed m with N < 3m+2. Is ρ(N; m) = min(⌊N/2⌋, s)? True for N ≤ 7 by LP, and for N = 8, m ≤ 5.
+- A Lean proof, or an independent reading, of Theorem 2 for N < 3m+2.
 - For which H with N < 3m+2 does ρ(H) ≤ degeneracy(M) + 1 fail? It can: by LP, N = 6 with M = {01, 14, 15, 25, 35} and N = 7 with M = {02, 12, 13, 14, 25, 26} are trees (degeneracy 1) with ρ = 3. They are the only failures for N = 5, 6, 7 up to isomorphism.
 - The highest minimum degree of a uniquely Hamiltonian graph on N vertices.
 - Certified against safe at larger N, where integrality gaps are common.
