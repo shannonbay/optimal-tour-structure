@@ -3,3 +3,6 @@ import TourSuperclass.Example
 import TourSuperclass.Gap
 import TourSuperclass.GapLower
 import TourSuperclass.Counterexample
+import TourSuperclass.Winding
+import TourSuperclass.Insertion
+import TourSuperclass.Blocking

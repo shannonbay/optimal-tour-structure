@@ -31,39 +31,28 @@ Every tour has |T ∩ δ(S)| ≤ 2⌊N/2⌋, so ρ(H) ≤ ⌊N/2⌋. One cut doe
 
 **Winding number.** Number the vertices along C and draw every step of a directed tour T *forward* along C. The total length is an integer number W(T) of circuits, so every edge of C is covered exactly W(T) times and w(T) ≤ W(T)·w(C) by the triangle inequality. W(T) is also the number of descents of T (steps to a smaller number), wherever the numbering starts. Write d(x, y) for the forward distance in steps. Reversing T replaces W by N − W, so every Hamiltonian graph has a tour with W ≤ ⌊N/2⌋. This proves the upper bound ⌊N/2⌋, and Theorem 1 for δ ≤ (N+1)/2 (N ≤ 2a+3). What remains is:
 
-**Proposition.** If N ≥ 2a+3 and M has maximum degree ≤ a, then H has a Hamiltonian cycle with W ≤ a+1.
+**Proposition.** If N ≥ 2a+2 and M has maximum degree ≤ a, then H has a Hamiltonian cycle with W ≤ a+1. More generally this holds for H[S] for any set S of at least 2a+2 vertices on the circle, each with at most a non-neighbours in S.
 
-*Proof.* Induction on N. For N = 2a+3, H has minimum degree ≥ a+2 ≥ N/2, so it is Hamiltonian (Dirac), and ⌊N/2⌋ = a+1.
+*Proof* (the one checked in Lean). Induction on |S|. For |S| ≤ 2a+3, Dirac's theorem gives a cycle, and reversing it if necessary gives W ≤ ⌊|S|/2⌋ = a+1.
 
-Let N ≥ 2a+4, remove a vertex v, and take a cycle T of H−v with W(T) ≤ a+1. Write M(x) for the non-neighbours of x. Inserting one vertex into an arc adds 0 or 1 to W.
+Let |S| ≥ 2a+4. Write M(x) for the non-neighbours of x. A *state* is a cycle U in H[S] with W(U) ≤ a+1−b, where b is the number of vertices it misses. Since W(U) ≥ 1, b ≤ a. A state with b = 0 is what we want.
 
-*Spare winding.* If W(T) ≤ a, insert v into any arc with both ends adjacent to v. At most 2a < N−1 arcs are excluded.
+*Cost of a path.* Putting a path of k vertices into a step of a cycle adds at most k to W, since d(x, z) + d(z, y) is d(x, y) or d(x, y) + N.
 
-*Runs.* Let W(T) = a+1 and start the numbering just after v, so v is the largest. A run is a maximal path of consecutive descents. Runs are vertex-disjoint and have a+1 arcs in total. If every run had at most one vertex outside M(v), a run with r arcs would have at least r vertices in M(v), so |M(v)| ≥ a+1, which is false. So some run contains w_0 > w_1 > … > w_{b+1} with w_0, w_{b+1} ∉ M(v) and P = {w_1, …, w_b} ⊆ M(v), b ≥ 0. Replace P by v. The b+1 descents become one, giving a cycle U with
+*A state exists.* Remove a vertex v and take a cycle T of H[S−v] with W(T) ≤ a+1 and n = |S|−1 vertices. If W(T) ≤ a, T is a state. Let W(T) = a+1. A step x→y passes over v if d(x, v) + d(v, y) = d(x, y), and otherwise the left side is larger by N. Summing over T, whose vertices satisfy d(x, v) + d(v, x) = N, exactly n − W(T) = n − a − 1 steps do not pass over v. T has at least n − a vertices outside M(v), and they cut T into that many windows. So some window, from u to u' through b vertices of M(v), has every step passing over v. Summing over the window, its length is d(u, v) + d(v, u') + bN. Replacing it by u, v, u' lowers W by b, and gives a state missing b vertices.
 
-(∗) W(U) ≤ a + 1 − b, where b is the number of missing vertices and b ≤ a.
+*A state that misses something can be enlarged.* Suppose U is a state that cannot, with P the missing vertices, b = |P| ≥ 1 and n = |U| = |S| − b ≥ 2a+4−b. Adding k vertices and increasing W by at most k keeps a state.
+1. No step of U has both ends adjacent to the same w ∈ P. So M(w) ∩ U has at least n/2 vertices, and w has at most a − n/2 ≤ b/2 − 2 non-neighbours in P. In particular b ≥ 4, and any two vertices of P have a common neighbour in P.
+2. No step x→y has x ~ w and y ~ w' with w ≠ w' in P: insert w, a common neighbour, w'.
+3. So every step has an end in Z, the vertices of U with no neighbour in P. Let Y be the other vertices of U and r = a − |Z|. Each w ∈ P has at most r non-neighbours outside Z. |Y| ≤ |Z|, and |Y| = n − |Z| ≥ a+4−b+r ≥ r+4. Hence 2r ≤ b−4.
+4. Some y ∈ Y has two neighbours in P. Otherwise |Y|(b−1) ≤ br, but |Y| ≥ r+4 and r < b.
+5. Follow U from y through c ≥ 1 vertices S' of Z to the next y' ∈ Y. No two vertices of Y are consecutive, so c + |Y| ≤ |Z| + 1, which gives c ≤ b − 3 − 2r.
+6. Choose distinct w ~ y and w' ~ y' in P and let I = P∖{w, w'}. |I| = b−2 ≥ 2r+2, and vertices of I have at most r non-neighbours in I. By induction H[I] has a Hamiltonian cycle Q with W(Q) ≤ r+1.
+7. Open Q at a step x→x' with x ~ w' and x' ~ w, and replace S' by the path w, x', …(along Q)…, x, w'. This adds b − c > 0 vertices. It is enough that W grows by at most b − c. Using d(y, w) + d(w, x') ≤ d(y, x') + N and d(x, w') + d(w', y') ≤ d(x, y') + N, the growth is at most r + 3 plus (d(y, x') + d(x, y') − d(y, y') − d(x, x'))/N, which is at most 1.
+   - r ≥ 1: at most 2r < |I| steps of Q are unusable, and r + 4 ≤ 2r + 3 ≤ b − c.
+   - r = 0: every step is usable, and H[P] is complete. Choose one passing over y, which exists because W(Q) ≥ 1. Then the extra term is at most 0, and 3 ≤ b − c. ∎
 
-If b = 0 we are done. Otherwise put single vertices of P back into U while some arc of U has both ends adjacent to one of them. Each adds at most 1 to W and preserves (∗).
-
-*Stuck.* Suppose this stops with b ≥ 1 vertices P missing, and let n = |U| = N − b ≥ 2a+4−b. For each w ∈ P, M(w) ∩ U meets every arc of U, so it has at least n/2 ≥ a+2−b/2 vertices. Hence b ≥ 4, and w has at most b/2 − 2 non-neighbours in P. So H[P] has minimum degree ≥ b/2+1 and is Hamilton-connected (Ore).
-
-*Two ends.* Suppose an arc x→y of U has distinct w, w' ∈ P with x ~ w and y ~ w'. Insert a Hamiltonian w–w' path of H[P]. Number from x: of the b+1 new steps the first ascends and x→y ascended, so W grows by at most b, and W ≤ a+1. Done.
-
-*Otherwise* every arc of U has an end with no neighbour in P. (If both ends had one, both would have the same single neighbour w, and w could be inserted.) Let Z be the vertices of U with no neighbour in P, Y the others, and q = a − |Z|.
-- Every w ∈ P is non-adjacent to all of Z, so q ≥ 0 and w has at most q other non-neighbours.
-- Y is independent along U, so t = |Z| − |Y| ≥ 0.
-- |Y| = n − |Z| ≥ a+4−b+q ≥ q+4, hence t ≤ b−4−2q.
-- At most bq/(b−1) < q+1 vertices of Y have fewer than two neighbours in P, so some y ∈ Y has two.
-
-Follow U from y through c ≥ 1 vertices S = (s_1, …, s_c) of Z to the next y' ∈ Y. The gaps between consecutive vertices of Y have total excess t, so c ≤ t+1 ≤ b−3−2q. Choose distinct w ~ y and w' ~ y' in P. Replace S by a Hamiltonian w–w' path of H[P], chosen below. Then reinsert S as a path into an arc x→x' with x, x' ∈ U. Each vertex of Z has at most a−b non-neighbours in U, so at least (N−c) − (b+1) − 2(a−b) ≥ 3+b−c > 0 arcs are available.
-
-*Cost.* Number from y. Let D be the number of descents along w, …, w', y'. The length of S is unchanged, so the change in W is D + (X − X')/N, where X = d(x, s_1) + d(s_c, x') − d(x, x') and X' is the same expression with y, y'. Both are congruent to d(s_c, s_1) mod N and lie in (−N, 2N).
-- c = 1: both are 0 or N, so the change is at most D+1. H[P] has a Hamiltonian w–w' path that is not decreasing: if a path w, p_2, … is decreasing, take a neighbour of w other than p_2 and w', and continue through P∖w, which is Hamilton-connected. Then D ≤ b−1.
-- c ≥ 2: the difference is at most 2N, so the change is at most D+2. Now 2q ≤ b−5, and some path has two ascents inside P, as follows, so D ≤ b−2. If b ≤ 6 then q = 0, H[P] is complete, and the interior can be put in increasing order. If b ≥ 7, the interior has b−2 ≥ 5 vertices and minimum degree ≥ b−3−q ≥ 4, so it has two disjoint edges. Direct them upwards and contract each to one vertex, with in-neighbours from its tail and out-neighbours from its head. The resulting digraph on n' = b−2 vertices has semidegrees ≥ n'−1−q ≥ (n'+1)/2, so it is Hamilton-connected (Overbeck-Larisch).
-
-In both cases W grows by at most b and ends at most a+1. ∎
-
-**Failed approaches.** Joining blocks by shortest H-edges bounds only the *total* load on C (`layout_check.py` and the first version of this file have details). Random connector directions gave N−δ+1/2 at best. In the first draft of the last step, the cost of moving S was taken as D+1 for every c; the fuzz test rejected this, because descents inside S depend on where the numbering starts.
+**Failed approaches.** Joining blocks by shortest H-edges bounds only the *total* load on C (`layout_check.py`). Random connector directions gave N−δ+1/2 at best. An earlier version of the enlarging step put S' back as a path as well, needed the theorems of Ore and Overbeck-Larisch, and in its first draft undercounted the cost of moving S' when |S'| ≥ 2. `insertion.py` follows that earlier (corrected) version.
 
 ## 3. Missing edges
 
@@ -121,7 +110,7 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 - a = 1 with N = 8, 9 and a = 2 with N = 8, over all edge-maximal M, also agree with Theorem 1.
 - Mixed cuts beat every single cut for 5 graphs H on 6 vertices and 29 on 7, but never at the maximum.
 
-`insertion.py` runs the proofs of Theorems 1 and 2 literally and asserts the inequalities they use.
+`insertion.py` runs the proof of Theorem 2, and an earlier version of the proof of Theorem 1, literally and asserts the inequalities they use.
 - `degree`: 6000 random and adversarial M, 1 ≤ a ≤ 9, N from 2a+4. Every tour had W ≤ a+1.
 - `stuck`: the stuck state never arose in those runs, so 20000 were built directly (4 ≤ b ≤ 10). All were resolved, with segments of 1 to 7 vertices; about 91% had c = 1.
 - `edges`: 20000 M with 1 ≤ m ≤ 15 and N = 3m+2. Every tour had W ≤ degeneracy + 1.
@@ -133,7 +122,9 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 
 ## Status
 
-Sections 1–3 are proved on paper, not refereed and not formalized. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Cited and not reproved: the theorems of Dirac, Ore and Overbeck-Larisch. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+Theorem 1 is machine-checked in Lean, with no `sorry` and standard axioms only: `min_degree_upper` and `min_degree_lower` in `lean/TourSuperclass/Blocking.lean`, using the proposition (`exists_good` in `Insertion.lean`) and Dirac's theorem, also proved there. The upper bound holds for pseudometrics and every tour C. The lower bound gives, for each η > 0, a metric space in which every tour of H costs at least min(⌊N/2⌋, N−δ) − η times some tour.
+
+Not formalized: section 1, Theorem 2, the 4√m bound, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 
