@@ -96,4 +96,4 @@ Several searches on 30 November 2026 found none of these results. That is weak e
 
 ## Verification status
 
-Result 4 and the nearest-neighbour lemma are machine-checked in Lean (`tour_le_two_k` and `sum_radius_le` in `lean/TourSuperclass/Gap.lean`), for pseudometrics and, for result 4, k ≥ 2. The Lean proof of the lemma replaces the shortcutting step with disjoint moats. Results 1 to 3 (lower bound, chord bounds, exact values) are not formalized. Nothing here has been refereed.
+Result 4 and the nearest-neighbour lemma are machine-checked in Lean (`tour_le_two_k` and `sum_radius_le` in `lean/TourSuperclass/Gap.lean`), for pseudometrics and, for result 4, k ≥ 2. The Lean proof of the lemma replaces the shortcutting step with disjoint moats. Result 1 is machine-checked for N = (k−1)(k+2) (`gap_lower` in `GapLower.lean`): for every k ≥ 3 and δ > 0 there is a metric with a unique optimal G'_k in which every tour costs at least k − 1 − δ times some tour of K_N. Not formalized: result 1 for larger N, and results 2 and 3 (chord bounds, exact values). Nothing here has been refereed.

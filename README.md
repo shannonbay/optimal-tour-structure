@@ -12,7 +12,7 @@ The conjecture was that these graphs nest, G'_2 ⊆ G'_3 ⊆ …, so that C_min 
 
 Status of that result: the proof has not been refereed. Its central lemma and the case N = 5, k = 3 are machine-checked in [Lean](lean/). Computer checks independent of the proof cover every k for N ≤ 12.
 
-In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. It is not small in general: for metric weights the worst ratio is at least k−1, exactly 2 for k = 3 (when 4 divides N ≥ 12) and exactly 3 for k = 4 (N ≥ 18). See [the gap bound](open/gap_bound/GAP_BOUND.md) (not refereed). In general it grows linearly in k, between k−1 and 2k for large N; the upper bound 2k is machine-checked in Lean.
+In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. It is not small in general: for metric weights the worst ratio is at least k−1, exactly 2 for k = 3 (when 4 divides N ≥ 12) and exactly 3 for k = 4 (N ≥ 18). See [the gap bound](open/gap_bound/GAP_BOUND.md) (not refereed). In general it grows linearly in k, between k−1 and 2k for large N; both bounds are machine-checked in Lean (the lower one for N = (k−1)(k+2)).
 
 ## Closed questions
 
