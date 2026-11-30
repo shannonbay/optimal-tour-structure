@@ -1,0 +1,65 @@
+# How bad can the best tour inside G'_k be?
+
+For metric weights, let ρ_k(N) be the supremum of w(T)/w(C_min), where T is the best tour inside an optimal G'_k on N vertices. The lower bound instances below have a unique G'_k, so it does not matter how ties are broken.
+
+**Results.**
+1. ρ_k(N) ≥ k−1 for every k ≥ 3 and N ≥ (k−1)(k+2).
+2. For N ≥ k+1: ρ_k(N) ≤ k(k+2)/8 if k is even; ρ_k(N) ≤ (k+1)²/8 if k is odd and (k+1) | N.
+3. ρ_4(N) = 3 for every N ≥ 18. ρ_3(N) = 2 when 4 | N and N ≥ 12, and 2 ≤ ρ_3(N) ≤ 2 + 1/N for every N ≥ 10.
+
+So no constant-factor guarantee holds uniformly in k, and for k = 3 the guarantee is 2, not below 3/2.
+
+## Lower bound
+
+Let s = k−1 and D ≥ 1. The vertices are S = {u_0, …, u_{s−1}} and disjoint parts X_0, …, X_{s−1}, each of size at least k+1. On each X_i take a graph with minimum degree k and ⌈k|X_i|/2⌉ edges that contains a Hamiltonian cycle (a Harary graph), and delete one cycle edge a_i b_i. At most one part has odd k|X_i|. F consists of
+
+- all edges inside S;
+- these graphs on the parts;
+- the long edges u_i a_i and u_{i+1} b_i (indices mod s).
+
+An edge between S and the rest is *long*. Give long edges weight D in F and D+1 outside F; give all other edges 1 in F and 2 outside F. This is a metric.
+
+**F is the unique G'_k.** F contains the tour u_0, X_0, u_1, X_1, …, u_{s−1}, X_{s−1}, taking each X_i along its path from a_i to b_i. Its minimum degree is k (each u_i has k−2 neighbours in S and 2 long edges), and |F| = ⌈kN/2⌉ since at most one vertex has degree k+1. Let H have minimum degree ≥ k. Each u_i has at most k−2 neighbours in S, so H has at least 2s long edges, and it has at least ⌈kN/2⌉ edges. Hence w(H) ≥ 2sD + (⌈kN/2⌉ − 2s) = w(F), and equality forces H ⊆ F with |H| = |F|.
+
+**Tours in F are expensive.** Only two edges of F leave each X_i, so a tour in F uses both. These 2s edges are distinct, so it costs at least 2(k−1)D.
+
+**The optimum is cheap.** Going through S and then through everything else uses two long edges: w(C_min) ≤ 2(D+1) + 2(N−2).
+
+As D → ∞ the ratio tends to k−1. ∎
+
+## Upper bound
+
+Let A(H) be the minimum weight of edges that raise tour H to minimum degree k. C_min together with its cheapest augmentation is feasible, so w(G'_k) ≤ w(C_min) + A(C_min). If T is the best tour inside G'_k, the other edges of G'_k raise T to minimum degree k, so w(G'_k) ≥ w(T) + A(T). Hence
+
+w(T) ≤ w(C_min) + A(C_min) − A(T) ≤ w(C_min) + A(C_min).
+
+Bound A(C_min) by chords joining vertices j steps apart along C_min. By the triangle inequality a chord costs at most the j tour edges it spans.
+
+- **k even:** add all chords with j = 2, …, k/2. Each tour edge is spanned j times by the chords of length j, so A(C_min) ≤ (2 + … + k/2) w(C_min), and 1 + 2 + … + k/2 = k(k+2)/8.
+- **k odd, (k+1) | N:** put h = (k+1)/2. Add all chords with j = 2, …, h−1. Then split the tour into blocks of 2h vertices and join the i-th and (i+h)-th vertex of each block for 1 ≤ i ≤ h. Averaged over rotations, these last chords cost (h/2) w(C_min), so the best rotation costs at most that. The total is (1 + 2 + … + (h−1) + h/2) w(C_min) = (h²/2) w(C_min) = ((k+1)²/8) w(C_min).
+- **k = 3, any N ≥ 5:** use blocks of 4 with one block of size 4, 5, 6 or 7. The chord patterns 13, 24 (size 4); 13, 24, 35 (size 5); 13, 25, 46 (size 6); 13, 24, 46, 57 (size 7) have total span 4, 6, 7 and 8. The total span is at most N+1, so averaging over rotations gives A(C_min) ≤ (1 + 1/N) w(C_min). ∎
+
+For k = 3 and k = 4 the bounds meet at 2 and 3. For k ≥ 5 there is a gap: k = 5 gives between 4 and 4.5, k = 6 between 5 and 6, and in general k−1 against roughly k²/8.
+
+## Computation
+
+- `gap_family.py` checks the lower-bound instances for k = 3, 4, 5, 6 with MILP: F is the unique G'_k, and the two tour costs.
+- `gap_lp.py` computes ρ_k(N) for small N by LP, over all F and C. Only edge-minimal F matter: if an optimal G'_k is not edge-minimal, an edge-minimal subset is also optimal and contains no more tours.
+
+| N | k | ρ_k(N) |
+|---|---|---|
+| 5 | 3 | 7/6 |
+| 6 | 3 | 7/5 |
+| 6 | 4 | 4/3 |
+| 7 | 3 | 3/2 |
+
+These are numerical LP values, identified with the nearby fraction.
+
+## Open
+
+- The true order of growth of ρ_k: between k and k²/8.
+- Exact values for k ≥ 5, and for k = 3 when 4 ∤ N.
+- Small N, below (k−1)(k+2).
+- Euclidean instances. The construction has many nearly coincident points, and is not itself shown to be Euclidean.
+
+Not refereed or formalized.

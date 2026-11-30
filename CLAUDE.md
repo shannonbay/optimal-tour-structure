@@ -28,15 +28,17 @@ Willingness to try is not a licence to overclaim. Look for counterexamples to yo
 
 ## Commands
 
-The Python dependency is `networkx`, plus `scipy` for `counterexample_family.py verify`. There is no lint config or test suite; functions named `test_*` are experiments, not pytest tests.
+The Python dependency is `networkx`, plus `scipy` for `counterexample_family.py verify` and `open/gap_bound`. There is no lint config or test suite; functions named `test_*` are experiments, not pytest tests.
 
-Except for `counterexample_family.py`, scripts take no CLI arguments: edit the parameters in the `__main__` block. They can be run from any directory. Batch output is written next to the script.
+Except for `counterexample_family.py` and `gap_lp.py`, scripts take no CLI arguments: edit the parameters in the `__main__` block. They can be run from any directory. Batch output is written next to the script.
 
 ```
 python closed/engulfment/counterexample_family.py verify         # check the general theorem (needs scipy)
 python closed/engulfment/verify_counterexample.py                # recheck instance.json (k=3); quick
 python closed/engulfment/exact-augmentation-harness.py           # one instance, G'_{k-1} vs G'_k
 python closed/k_n_minus_2/run_k_N_minus_2.py                     # one instance, C_min vs G'_{N-2}
+python open/gap_bound/gap_family.py                              # check the gap lower bound by MILP
+python open/gap_bound/gap_lp.py 6 3                              # worst ratio for small N, k by LP
 cd lean; lake exe cache get; lake build                          # Lemma 1 and the N=5, k=3 instance
 ```
 
@@ -53,6 +55,7 @@ The pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` �
 | `closed/engulfment` | G'_{k-1} ⊆ G'_k and C_min ⊆ G'_k, with the general theorem. `tour-superclass-conjecture.py` is the original greedy heuristic, not exact |
 | `closed/k_n_minus_2` | C_min ⊆ G'_{N-2}; C_min disjoint from the max-weight perfect matching (even N) |
 | `closed/three_connectivity` | C_min ⊆ min-weight 3-vertex-connected graph containing a tour |
+| `open/gap_bound` | Worst ratio of the best tour inside G'_k to C_min. Between k−1 and about k²/8; see `GAP_BOUND.md` |
 | `open/k_factors` | Optimal 2-factor ⊆ optimal 3-factor (even N) |
 | `open/tour_sparsifier` | Edge overlap of C_min with the optimal 3-factor |
 

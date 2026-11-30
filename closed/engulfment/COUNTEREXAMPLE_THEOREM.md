@@ -56,7 +56,7 @@ The theorem follows from Lemmas 3 (with r = k−2), 2 and 1. ∎
 
 ## Remark: the failure is small
 
-In these examples R has N−2 edges of weight 4 and two of weight 6, so it costs 4N + 4. Since C_min is the unique tour of cost 4N + 3 and weights are integers, R is the best tour inside G'_k and the relative gap is 1/(4N+3). Containment fails, but these examples do not rule out a good approximation guarantee.
+In these examples R has N−2 edges of weight 4 and two of weight 6, so it costs 4N + 4. Since C_min is the unique tour of cost 4N + 3 and weights are integers, R is the best tour inside G'_k and the relative gap is 1/(4N+3). Other instances are much worse: see `open/gap_bound/GAP_BOUND.md`.
 
 ## Verification
 
