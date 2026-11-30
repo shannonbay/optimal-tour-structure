@@ -10,7 +10,7 @@ The conjecture was that these graphs nest, G'_2 ⊆ G'_3 ⊆ …, so that C_min 
 
 **It is false.** For every N ≥ 5 and 3 ≤ k ≤ N−2 there are metric weights, using only the values 4, 6, 7 and 8, for which both optima are unique and C_min ⊄ G'_k. See [the proof](closed/engulfment/COUNTEREXAMPLE_THEOREM.md).
 
-Status of that result: the proof has not been refereed. Its central lemma and the case N = 5, k = 3 are machine-checked in [Lean](lean/). Computer checks independent of the proof cover every k for N ≤ 12.
+Status of that result: the theorem is machine-checked in [Lean](lean/) for every N and k in that range. The written proof, which differs in its construction, has not been refereed. Computer checks independent of the proof cover every k for N ≤ 12.
 
 In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. It is not small in general: for metric weights the worst ratio is at least k−1, exactly 2 for k = 3 (when 4 divides N ≥ 12) and exactly 3 for k = 4 (N ≥ 18). See [the gap bound](open/gap_bound/GAP_BOUND.md) (not refereed). In general it grows linearly in k, between k−1 and 2k for large N; both bounds are machine-checked in Lean (the lower one for N = (k−1)(k+2)).
 
@@ -22,12 +22,12 @@ In this family the failure is small: the best tour inside G'_k is within a facto
 | Is it contained when k = N−2? Is C_min disjoint from the maximum-weight matching? | No; these are essentially one question | [closed/k_n_minus_2](closed/k_n_minus_2) | [#14](https://github.com/shannonbay/optimal-tour-structure/issues/14) |
 | Does the cheapest 3-connected graph containing a tour contain C_min? | No (checked for small N) | [closed/three_connectivity](closed/three_connectivity) | [#15](https://github.com/shannonbay/optimal-tour-structure/issues/15) |
 | Does recursive nesting give a polynomial-time TSP algorithm? | This approach is ruled out | (argument in issue) | [#16](https://github.com/shannonbay/optimal-tour-structure/issues/16) |
+| Can the counterexample theorem be formalized in Lean? | Yes, for every N ≥ 5 and 3 ≤ k ≤ N−2 | [lean](lean) | [#3](https://github.com/shannonbay/optimal-tour-structure/issues/3) |
 
 ## Open questions
 
 | Question | Where | Issue |
 |---|---|---|
-| Formalize the rest of the theorem in Lean | [lean](lean) | [#3](https://github.com/shannonbay/optimal-tour-structure/issues/3) |
 | Independent review and literature search | | [#4](https://github.com/shannonbay/optimal-tour-structure/issues/4) |
 | How much worse than C_min can the best tour inside G'_k be? Settled for k = 3 (4 ∣ N) and k = 4, N large enough; otherwise between k−1 and 2k, constant open | [open/gap_bound](open/gap_bound) | [#5](https://github.com/shannonbay/optimal-tour-structure/issues/5) |
 | Are there planar Euclidean counterexamples for every (N, k)? | | [#6](https://github.com/shannonbay/optimal-tour-structure/issues/6) |

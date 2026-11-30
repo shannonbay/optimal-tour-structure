@@ -65,4 +65,11 @@ In these examples R has N−2 edges of weight 4 and two of weight 6, so it costs
 - both optima and their uniqueness by exhaustive search, for all k with N ≤ 7;
 - the same by Held–Karp and MILP, for all k with N ≤ 12.
 
-Lemma 1 and the instance N = 5, k = 3 are formalized in Lean (`lean/`). Lemmas 2 and 3, the metric property and the general theorem are not yet formalized, and the proof has not been refereed.
+**Lean.** The theorem is machine-checked for all N ≥ 5 and 3 ≤ k ≤ N−2 (`counterexample` in `lean/TourSuperclass/Counterexample.lean`), including the metric property and the uniqueness of both optima. It depends only on Lean's standard axioms.
+
+The Lean proof uses Lemma 1 as above but replaces Lemmas 2 and 3 with a shorter argument, so it does not check those two lemmas as written, nor the instances built by `counterexample_family.py`:
+
+- *Rotation.* If F contains the cycle R and a chord {a, b} but not {a−1, b−1}, then R − {a−1, a} − {b−1, b} + {a, b} + {a−1, b−1} is a tour whose only edge outside F is {a−1, b−1}. So any F that is not invariant under rotation works.
+- *Construction.* If kN is even, take a circulant (Harary) graph containing difference s but not s', where 2 ≤ s, s' ≤ N/2, and replace {0, s} and {s', s+s'} with {0, s'} and {s, s+s'}. Degrees are unchanged, {1, 1+s} stays and {0, s} goes. For k even, s = k/2 and s' = k/2 + 1. For k odd and N even, s = N/2 and s' = (k+1)/2. If k and N are both odd, the Harary graph itself is not rotation invariant.
+
+The written proof has not been refereed.
