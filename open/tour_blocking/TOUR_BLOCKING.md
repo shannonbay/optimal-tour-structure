@@ -124,6 +124,42 @@ Start with B, in C order: W = 1. Add the other vertices so that each v has at mo
 
 An earlier bound, ρ ≤ 4√m + 1 for every Hamiltonian H, is superseded.
 
+### When does ρ(H) exceed degeneracy + 1?
+
+Write D for the degeneracy of M. For N ≥ 3m+2, ρ(H) ≤ D+1. For smaller N this can fail, and not only for small N.
+
+**A family for every D.** Let D ≥ 1 and p + q = D+1 with p, q ≥ 1. Split the vertices into U, W, A, B with |U| = p, |W| = q, |A| ≥ q+1, |B| ≥ p+1. Let M consist of all pairs inside U ∪ W, all U–A pairs and all W–B pairs. Then M has degeneracy D, H is Hamiltonian, and ρ(H) ≥ D+2. It exists for every N ≥ 2D+4.
+
+*Proof.* M contains K_{D+1}, so its degeneracy is at least D. Vertices of A and B have p, q ≤ D edges of M, and removing them leaves K_{D+1}, so it is D. For a Hamiltonian cycle, alternate U with p+1 vertices of B, alternate W with q+1 vertices of A, and join up through A ∪ B, which is complete in H. Now take the cut S = U ∪ A against W ∪ B. A vertex of U has H-neighbours only in B, and a vertex of W only in A. So the 2(D+1) tour edges at U ∪ W are distinct and all cross. Every H-edge between U ∪ B and W ∪ A joins A to B, so a tour has at least two of those, and they cross too. Every tour crosses at least 2(D+2) times, and a tour C with S as an arc crosses twice. ∎
+
+For D = 1 these are the *double stars*: spanning trees M with exactly two non-leaves u, w, each adjacent to at least two leaves. The exceptions with N = 6 and 7 found earlier are double stars.
+
+**Theorem 3 (forests).** Let M be a forest with H Hamiltonian, N ≥ 6. Then ρ(H) > 2 if and only if M is a double star.
+
+The weight-independent statement has one more exception. A *spider* is a star with centre u and N−3 leaves, two of which, z and z', carry one further pendant vertex each.
+
+**Proposition.** Let M be a forest with H Hamiltonian, N ≥ 6. Every cyclic order has a tour with W ≤ 2, unless M is a double star or a spider.
+
+*Proof.* Induction on N. The cases N ≤ 10 were checked exhaustively (`degeneracy.py theorem`); only N ≤ 9 is used. Let N ≥ 10, with M not a double star or spider, and let g be the M-degree. M has at most N−1 edges. Call two vertices *consecutive* in C−x if they are neighbours on the circle with x removed.
+
+*Fact 1.* If N' ≥ 7, M' is a forest on N' vertices and every M'-degree is at most N'−3, then K ∖ M' is Hamiltonian. Otherwise Chvátal gives i vertices, 2 ≤ i < N'/2, with M'-degree ≥ N'−1−i. They touch at least i(N'−1−i) − (i−1) > N'−1 edges.
+
+*Fact 2 (deletion).* Let z have M-degree at most 1, and suppose H−z has a tour with W ≤ 2. Then H has one too, unless z has an M-neighbour q, C−q is a tour of H−q, and no two consecutive vertices of C−q are both H-neighbours of q (in particular g(q) ≥ (N−1)/2). *Proof.* If W = 1, put z into a step; at most two are excluded. If W = 2, the window argument of section 2 replaces a path of M-neighbours of z by z and lowers W by its length. If the path is empty, we are done. If it is q, the new cycle has W = 1 and so is C−q. Putting q between two consecutive neighbours gives W ≤ 2. ∎
+
+1. *Some u has g(u) = N−3.* Let v, x be its H-neighbours, named so that the circular order is x, v, u. Let R be the other vertices. M has at most two edges besides those at u, none inside R (that would make a triangle with u), so R in circular order is a cycle of H. Let r be the number of vertices of R on the arc from x to v. Putting the path v, u, x into any of the r+1 steps of R that start, end or lie on that arc gives W = 2: the path closed up has winding 1, and d(a, v) + d(x, b) = d(a, b) + d(x, v) for such a step a→b. A step a→b is excluded only by edges va, xb of M, and each excludes at most one step. So we are done unless r ≤ 1 and all are excluded.
+   - r = 1, steps a→m→b: M contains one of va, xm and one of vm, xb. {va, vm} and {xm, xb} would close cycles with u. {xm, vm} makes M a double star. {va, xb} makes it a spider.
+   - r = 0, one step a→b: both v, u, x and x, u, v can be put there with W = 2. All are excluded only if M contains one of va, xb and one of xa, vb. {va, vb} and {xa, xb} close cycles, and {va, xa}, {xb, vb} make M a double star.
+2. *All g ≤ N−4, and g(u) = N−4 for some u.* Let o₁, o₂, o₃ be its H-neighbours in circular order from u. M has at most three other edges. Let z be a leaf of M adjacent to u (at most three M-neighbours of u have another edge). H−z is Hamiltonian by Fact 1. M−z is not a spider (u has degree N'−4, N' = N−1, and no other vertex has degree N'−3). It is not a double star, or M would be one. By induction and Fact 2 we may assume that C−u is a tour of H−u and no two oᵢ are consecutive in it. Let R be all vertices except u, o₁, o₃. In circular order it is a cycle of H, as the only new steps join two M-neighbours of u. At least three vertices of R lie on the arc from o₁ to o₃, so there are at least four steps into which o₃, u, o₁ can be put with W = 2 as in 1. Each of the three other edges excludes at most one.
+3. *All g ≤ N−5.* Deleting a vertex leaves a Hamiltonian graph (Fact 1), and never leaves a spider. Call q a *hub* if g(q) ≥ (N−1)/2. There are at most two hubs. Call z *free* if it is isolated in M, or a leaf whose neighbour is not a hub. If z is free and M−z is not a double star, use induction and Fact 2.
+   - *No free vertex.* Every component of M has at least two leaves, all adjacent to hubs, so it contains a hub. If M is connected with one hub it is a star, and H is not Hamiltonian. If it is disconnected it has two stars, with at least N−1 edges, which is too many. So M is a path from hub u to hub w with leaves attached to u and w. Counting gives at most one inner vertex. With none, M is a double star. With one, c, both hubs have exactly (N−1)/2 M-neighbours. Let A, B be the leaves at u, w. Deleting a leaf of u, or of w, leaves neither exception. By Fact 2, in C−u the H-neighbours B ∪ {w} of u alternate with the others, A ∪ {c}, and in C−w the set A ∪ {u} alternates with B ∪ {c}. A vertex of A or B next to c would break one of these, so u and w are the neighbours of c, and up to reflection the order is u, c, w, a₁, b₁, …, a_k, b_k. Take the tour u, w, a₁, b₁, …, a_k, then c, b_k.
+   - *A free z with M−z a double star*, with hubs u, w and leaf sets A, B, |A| + |B| = N−3, |A|, |B| ≥ 2. The degrees of u and w add up to N−1. If they differ, the smaller, say w, is not a hub. Delete a leaf of w other than the M-neighbour of z. What is left contains z isolated or on a path z, p, …, with three inner vertices, so it is not a double star. Use Fact 2. If they are equal, both are (N−1)/2, and the same deletion at u and at w gives, as above, that A ∪ {w} alternates with B ∪ {z} in C−u and B ∪ {u} with A ∪ {z} in C−w. So u and w are the neighbours of z, and up to reflection the order is u, z, w, b₁, a₁, …, b_k, a_k. Take the tour u, z, w, a₁, b₂, a₂, …, b_{k−1}, a_{k−1}, a_k, then b₁, b_k. It uses no pair of M, since z has no M-edge to u or w.
+
+   In both tours W = 2. ∎
+
+*Proof of Theorem 3.* Double stars have ρ ≥ 3 by the family. Otherwise the proposition gives ρ ≤ 2, except for spiders. By the proof of case 1 (for N ≥ 6), a spider has W ≤ 2 unless the circle without u is z, x, m, v, z', …, with vz, xz' ∈ M and u not between x and v. Then take the tour v, u, x, z, (backwards along the long arc to) z', m. Draw v→u, u→x and m→v forward and the other steps backward. Every edge of C is covered at most twice, so the tour weighs at most 2w(C). ∎
+
+**D ≥ 2.** There is no such clean answer yet. For N = 8 and D = 2 there are 46 exceptions up to isomorphism, with ρ from 10/3 to 4, and not all come from the family above. For N ≤ 7 and D = 2 there are none. *Conjecture:* ρ(H) ≤ D+2 always. Theorem 3 gives it for D = 1. Hill climbing with N = 10, D = 2 (over cyclic orders, and over single balanced cuts) found no counterexample, which is weak evidence.
+
 ## 4. Uniquely Hamiltonian supergraphs
 
 Let p = ⌈N/2⌉ and k = ⌊N/2⌋. Take a clique on a_1, …, a_p and independent b_1, …, b_k, with b_1 ~ a_1; b_i ~ a_j for 2 ≤ j ≤ min(i+1, p); and, if N is even, b_k ~ a_1.
@@ -175,6 +211,13 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 
 Exhaustive checks of W ≤ s, using only Theorem 1 and rotation symmetry to cut down the cases: every M with m = 2 and N = 6, 7; with m = 5 and N = 8 to 11; and with m = 9 and N = 10 (55,545,462 M with at least 4 missing edges at vertex 0). Smaller m with the same s follow by deleting more edges outside a tour. This used a throwaway Rust program that is not in the repository.
 
+`degeneracy.py` covers the degeneracy question.
+- `theorem`: every forest with H Hamiltonian and 6 ≤ N ≤ 10, over every cyclic order. Winding > 2 is forced exactly for double stars and spiders. (Forests below one that passes are not repeated.)
+- `classify`: every M with degeneracy ≤ D and ρ > D+1, by exact winding search and then the cut-game LP. Run for D = 1, N = 6 to 9, and D = 2, N = 6 to 8. The LP values are numerical.
+- `family`: the LP confirms ρ ≥ D+2 for every split with D ≤ 4, N ≤ 12, and the spider tour is checked for N ≤ 12.
+
+The hill climbing was a throwaway script.
+
 `layout_check.py` belongs to the superseded block argument.
 
 `safe_edges.py unique` confirms that the section 4 family has one Hamiltonian cycle and ⌊N²/4⌋ + 1 edges for 4 ≤ N ≤ 14, and checks every graph with N ≤ 7.
@@ -189,10 +232,10 @@ Theorem 2 is machine-checked for every N, with standard axioms only: `missing_up
 
 They use the weight-independent proposition (`few`), the stripping lemma (`Strip.lean`), and Chvátal's theorem with and without a prescribed edge (`Chvatal.lean`). The earlier `edges_upper` and `edges_lower` (N ≥ 3m+2, `Edges.lean`) have a separate proof. The Lean proof needs no bonus: in place of invariant 3 it keeps "fewer than s₀(s₀+1)/2 edges are missing inside R" and "at most s₀(s₀+3)/2 missing edges avoid K", which cover both starts. It found no gap in the written proof. The refinement with degeneracy in place of s − 1 is not formalized.
 
-Not formalized: section 1, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+Not formalized: section 1, the degeneracy refinement, Theorem 3 and the family before it, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 
-- For which H with N < 3m+2 does ρ(H) ≤ degeneracy(M) + 1 fail? It can: by LP, N = 6 with M = {01, 14, 15, 25, 35} and N = 7 with M = {02, 12, 13, 14, 25, 26} are trees (degeneracy 1) with ρ = 3. They are the only failures for N = 5, 6, 7 up to isomorphism.
+- For D ≥ 2, which H have ρ(H) > degeneracy(M) + 1? Is ρ(H) ≤ degeneracy(M) + 2 always?
 - The highest minimum degree of a uniquely Hamiltonian graph on N vertices.
 - Certified against safe at larger N, where integrality gaps are common.
