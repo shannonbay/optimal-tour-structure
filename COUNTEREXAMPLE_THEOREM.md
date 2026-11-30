@@ -65,4 +65,4 @@ In these examples R has N−2 edges of weight 4 and two of weight 6, so it costs
 - both optima and their uniqueness by exhaustive search, for all k with N ≤ 7;
 - the same by Held–Karp and MILP, for all k with N ≤ 12.
 
-The proof has not been formalized or refereed.
+Lemma 1 and the instance N = 5, k = 3 are formalized in Lean (`lean/`). Lemmas 2 and 3, the metric property and the general theorem are not yet formalized, and the proof has not been refereed.

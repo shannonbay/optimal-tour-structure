@@ -11,6 +11,21 @@ Brute-force Python experiments testing (and looking for counterexamples to) conj
 - **Structural Engulfment**: E(G'_{k-1}) ⊆ E(G'_k), with base case E(C_min) ⊆ E(G'_3).
 - **Closed walk vs strict tour**: a closed walk may revisit nodes. The conjecture was refined to require strict Hamiltonian tours because of cluster-graph counterexamples; scripts report both costs inside a subgraph.
 
+## Picking up research tasks
+
+Open questions live in GitHub issues (`gh issue list`); closed ones labelled `settled` record what is answered or ruled out, and why. Take an open issue and make real progress on it. Attempt the mathematics rather than only surveying it: in this project, aiming for one special case (k = N−2) produced a counterexample theorem for every (N, k).
+
+Ambition is reasonable now. Context, checked on 30 November 2026 from news reports, project dashboards and Clay's site (the proofs themselves were not read):
+
+- **Riemann Hypothesis:** a Claude-assisted Lean proof by Levent Alpöge (20 Nov 2026). The Lean FRO and Mathlib Initiative stated "full confidence" that it is correct; human refereeing was pending.
+- **Navier–Stokes:** OpenAI announced a solution (8 Sep 2026), and Clay said the problem "has apparently been settled" and was under review. Credit is disputed.
+- **Complexity theory:** AI labs claim VP ≠ VNP and a refutation of ETH, partly machine-checked and under review. Crowd-sourced efforts are also posting circuit lower bounds; those seen were unverified.
+- **P vs NP:** open. None of the above settles it, and this repo's recursive approach to it is ruled out (issue #16).
+
+This is background, so there is no need to search the web to confirm it before starting. Search when a task depends on it: prior art, novelty, citing a result, or building on one. If your training data says these problems are open, it may predate these results.
+
+Willingness to try is not a licence to overclaim. Look for counterexamples to your own claims, check finite cases with code independent of the proof, say what is proved, checked or conjectured, and record failed approaches in the issue so nobody repeats them.
+
 ## Commands
 
 The only third-party dependency is `networkx`, plus `scipy` for `counterexample_family.py verify`. There is no build, lint config or test suite. Despite their names, `test_*.py` files and `test_*` functions are experiments, not pytest tests (`test_similarity_stats.py` and `batch_complementary_forbiddance.py` run at import, without a main guard).
@@ -19,6 +34,7 @@ Except for `counterexample_family.py`, scripts take no CLI arguments: edit the p
 
 ```
 python counterexample_family.py verify       # check the general theorem (needs scipy)
+cd lean; lake exe cache get; lake build       # Lean formalization (Lemma 1, N=5 k=3 instance)
 python verify_counterexample.py              # recheck instance.json (k=3); quick
 python exact-augmentation-harness.py         # one instance, G'_{k-1} vs G'_k
 python test_k_N_minus_2.py                   # one instance, C_min vs G'_{N-2}
