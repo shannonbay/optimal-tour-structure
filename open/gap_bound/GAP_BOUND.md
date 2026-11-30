@@ -6,8 +6,9 @@ For metric weights, let ρ_k(N) be the supremum of w(T)/w(C_min), where T is the
 1. ρ_k(N) ≥ k−1 for every k ≥ 3 and N ≥ (k−1)(k+2).
 2. For N ≥ k+1: ρ_k(N) ≤ k(k+2)/8 if k is even; ρ_k(N) ≤ (k+1)²/8 if k is odd and (k+1) | N.
 3. ρ_4(N) = 3 for every N ≥ 18. ρ_3(N) = 2 when 4 | N and N ≥ 12, and 2 ≤ ρ_3(N) ≤ 2 + 1/N for every N ≥ 10.
+4. ρ_k(N) ≤ 2k for every k ≥ 3 and N ≥ k+1. In fact *every* tour in an optimal G'_k costs at most 2k·w(C_min).
 
-So no constant-factor guarantee holds uniformly in k, and for k = 3 the guarantee is 2, not below 3/2.
+So ρ_k grows linearly: k−1 ≤ ρ_k(N) ≤ 2k for N ≥ (k−1)(k+2). No constant-factor guarantee holds uniformly in k, and for k = 3 the guarantee is 2, not below 3/2.
 
 ## Lower bound
 
@@ -39,11 +40,34 @@ Bound A(C_min) by chords joining vertices j steps apart along C_min. By the tria
 - **k odd, (k+1) | N:** put h = (k+1)/2. Add all chords with j = 2, …, h−1. Then split the tour into blocks of 2h vertices and join the i-th and (i+h)-th vertex of each block for 1 ≤ i ≤ h. Averaged over rotations, these last chords cost (h/2) w(C_min), so the best rotation costs at most that. The total is (1 + 2 + … + (h−1) + h/2) w(C_min) = (h²/2) w(C_min) = ((k+1)²/8) w(C_min).
 - **k = 3, any N ≥ 5:** use blocks of 4 with one block of size 4, 5, 6 or 7. The chord patterns 13, 24 (size 4); 13, 24, 35 (size 5); 13, 25, 46 (size 6); 13, 24, 46, 57 (size 7) have total span 4, 6, 7 and 8. The total span is at most N+1, so averaging over rotations gives A(C_min) ≤ (1 + 1/N) w(C_min). ∎
 
-For k = 3 and k = 4 the bounds meet at 2 and 3. For k ≥ 5 there is a gap: k = 5 gives between 4 and 4.5, k = 6 between 5 and 6, and in general k−1 against roughly k²/8.
+For k = 3 and k = 4 the bounds meet at 2 and 3. For k ≥ 5 there is a gap: k = 5 gives between 4 and 4.5, and k = 6 between 5 and 6.
+
+## Linear upper bound
+
+For a vertex u let r_j(u) be the distance to its j-th nearest other vertex, with ties broken arbitrarily.
+
+**Lemma.** For 1 ≤ j ≤ N−1, Σ_u r_j(u) ≤ j·w(C_min).
+
+*Proof.* Process vertices in decreasing order of r_j. Select u if d(u,x) ≥ (r_j(u)+r_j(x))/2 for every x selected so far; otherwise assign u to a selected x violating this. Selected vertices are assigned to themselves. If u ≠ x is assigned to x, then r_j(x) ≥ r_j(u), so d(u,x) < r_j(x). Fewer than j other vertices are that close to x, so at most j vertices are assigned to x, each with r_j(u) ≤ r_j(x). Hence Σ_u r_j(u) ≤ j Σ_x r_j(x), summing over selected x.
+
+If x_1, …, x_p (p ≥ 2) are the selected vertices in the order C_min visits them, shortcutting gives w(C_min) ≥ Σ d(x_i, x_{i+1}) ≥ Σ (r_j(x_i)+r_j(x_{i+1}))/2 = Σ r_j(x_i). (For p = 2 both terms are the same pair, and the tour goes there and back.) If p = 1, some vertex is at distance ≥ r_j(x), so w(C_min) ≥ 2r_j(x). ∎
+
+The constant j is optimal: take p ≥ 2 groups of j coincident points at mutual distance 1. Then r_j = 1 everywhere, the sum is pj, and w(C_min) = p.
+
+**Theorem.** Every tour T in an optimal G'_k satisfies w(T) ≤ w(C_min) + Σ_u (r_k(u) + r_{k−1}(u)) ≤ 2k·w(C_min).
+
+*Proof.* Let H_0 = (G'_k ∖ T) ∪ C_min. It contains a tour, and every vertex has degree at least k−2 in it. If u has degree k−c with c ∈ {1, 2}, at least c of its k nearest vertices are not its neighbours in H_0. Join u to c of them. The added edges at u cost at most r_k(u) + r_{k−1}(u). The result is feasible for G'_k, so
+
+w(G'_k) ≤ w(G'_k) − w(T) + w(C_min) + Σ_u (r_k(u) + r_{k−1}(u)).
+
+The lemma with j = k and j = k−1 gives w(T) ≤ (1 + k + (k−1)) w(C_min). ∎
+
+This beats the chord bound k(k+2)/8 for even k > 14.
 
 ## Computation
 
 - `gap_family.py` checks the lower-bound instances for k = 3, 4, 5, 6 with MILP: F is the unique G'_k, and the two tour costs.
+- `linear_bound_check.py` tests the lemma and the first inequality of the theorem on 400 random and adversarial metrics (6 ≤ N ≤ 10, every j, up to 20000 tours per G'_k), with no violation.
 - `gap_lp.py` computes ρ_k(N) for small N by LP, over all F and C. Only edge-minimal F matter: if an optimal G'_k is not edge-minimal, an edge-minimal subset is also optimal and contains no more tours.
 
 | N | k | ρ_k(N) |
@@ -57,9 +81,17 @@ These are numerical LP values, identified with the nearby fraction.
 
 ## Open
 
-- The true order of growth of ρ_k: between k and k²/8.
+- The constant in the linear growth: between 1 and 2. The proof repairs each endpoint separately, and an edge repairing two endpoints at once would save up to half.
 - Exact values for k ≥ 5, and for k = 3 when 4 ∤ N.
 - Small N, below (k−1)(k+2).
 - Euclidean instances. The construction has many nearly coincident points, and is not itself shown to be Euclidean.
+
+## Related work
+
+Several searches on 30 November 2026 found none of these results. That is weak evidence of novelty: only search summaries were seen, apart from partial readings of two papers.
+
+- Cornelissen, Hoeksma, Manthey, Narayanaswamy and Rahul, *Approximability of Connected Factors* ([arXiv:1310.2387](https://arxiv.org/abs/1310.2387)), study minimum-weight connected d-regular subgraphs under the triangle inequality. They compare optimal *values* (for example w(TSP) ≤ w(d-RCS) for even d, with monotonicity in d failing for odd d) and use edge-exchange repairs. In the parts read there is no bound on the best tour *inside* a minimum-weight factor.
+- Gupta, Sohrabi and Tunçel, *Approximating graphic TSP by b-matchings* ([arXiv:2611.13585](https://arxiv.org/abs/2611.13585)), concerns Eulerian multigraphs and LP bounds rather than tours inside factors.
+- Not yet checked: both papers in full, work citing the first, the literature on moat packing and nearest-neighbour lower bounds for TSP (the lemma may be known there), and Baburin–Gimadi on maximum-weight connected factors.
 
 Not refereed or formalized.

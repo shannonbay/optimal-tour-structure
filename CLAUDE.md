@@ -55,7 +55,7 @@ The pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` �
 | `closed/engulfment` | G'_{k-1} ⊆ G'_k and C_min ⊆ G'_k, with the general theorem. `tour-superclass-conjecture.py` is the original greedy heuristic, not exact |
 | `closed/k_n_minus_2` | C_min ⊆ G'_{N-2}; C_min disjoint from the max-weight perfect matching (even N) |
 | `closed/three_connectivity` | C_min ⊆ min-weight 3-vertex-connected graph containing a tour |
-| `open/gap_bound` | Worst ratio of the best tour inside G'_k to C_min. Between k−1 and about k²/8; see `GAP_BOUND.md` |
+| `open/gap_bound` | Worst ratio of the best tour inside G'_k to C_min. Between k−1 and min(2k, about k²/8) for large N; see `GAP_BOUND.md` |
 | `open/k_factors` | Optimal 2-factor ⊆ optimal 3-factor (even N) |
 | `open/tour_sparsifier` | Edge overlap of C_min with the optimal 3-factor |
 

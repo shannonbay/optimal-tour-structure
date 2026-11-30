@@ -12,7 +12,7 @@ The conjecture was that these graphs nest, G'_2 ⊆ G'_3 ⊆ …, so that C_min 
 
 Status of that result: the proof has not been refereed. Its central lemma and the case N = 5, k = 3 are machine-checked in [Lean](lean/). Computer checks independent of the proof cover every k for N ≤ 12.
 
-In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. It is not small in general: for metric weights the worst ratio is at least k−1, exactly 2 for k = 3 (when 4 divides N ≥ 12) and exactly 3 for k = 4 (N ≥ 18). See [the gap bound](open/gap_bound/GAP_BOUND.md) (not refereed). How it grows with k is open.
+In this family the failure is small: the best tour inside G'_k is within a factor 1 + 1/(4N+3) of optimal. It is not small in general: for metric weights the worst ratio is at least k−1, exactly 2 for k = 3 (when 4 divides N ≥ 12) and exactly 3 for k = 4 (N ≥ 18). See [the gap bound](open/gap_bound/GAP_BOUND.md) (not refereed). In general it grows linearly in k, between k−1 and 2k for large N.
 
 ## Closed questions
 
@@ -29,7 +29,7 @@ In this family the failure is small: the best tour inside G'_k is within a facto
 |---|---|---|
 | Formalize the rest of the theorem in Lean | [lean](lean) | [#3](https://github.com/shannonbay/optimal-tour-structure/issues/3) |
 | Independent review and literature search | | [#4](https://github.com/shannonbay/optimal-tour-structure/issues/4) |
-| How much worse than C_min can the best tour inside G'_k be? Settled for k = 3 (4 ∣ N) and k = 4, N large enough; growth in k open | [open/gap_bound](open/gap_bound) | [#5](https://github.com/shannonbay/optimal-tour-structure/issues/5) |
+| How much worse than C_min can the best tour inside G'_k be? Settled for k = 3 (4 ∣ N) and k = 4, N large enough; otherwise between k−1 and 2k, constant open | [open/gap_bound](open/gap_bound) | [#5](https://github.com/shannonbay/optimal-tour-structure/issues/5) |
 | Are there planar Euclidean counterexamples for every (N, k)? | | [#6](https://github.com/shannonbay/optimal-tour-structure/issues/6) |
 | Which individual steps G'_{k−1} ⊆ G'_k can fail? | | [#7](https://github.com/shannonbay/optimal-tour-structure/issues/7) |
 | Does the 3-connectivity counterexample work for all N? | | [#8](https://github.com/shannonbay/optimal-tour-structure/issues/8) |
