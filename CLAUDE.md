@@ -39,7 +39,7 @@ python closed/engulfment/exact-augmentation-harness.py           # one instance,
 python closed/k_n_minus_2/run_k_N_minus_2.py                     # one instance, C_min vs G'_{N-2}
 python open/gap_bound/gap_family.py                              # check the gap lower bound by MILP
 python open/gap_bound/gap_lp.py 6 3                              # worst ratio for small N, k by LP
-cd lean; lake exe cache get; lake build                          # counterexample theorem, k-1 and 2k gap bounds, min-degree blocking theorem
+cd lean; lake exe cache get; lake build                          # counterexample theorem, k-1 and 2k gap bounds, tour-blocking theorems
 ```
 
 To run a single batch instance, import the runner and call `generate_complete_graph` plus its test function, with the same `weight_range` and `cluster_params` as its `__main__` block. Those values and the seed and model determine the weights, and they differ between scripts and from the function defaults.

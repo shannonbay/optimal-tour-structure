@@ -6,3 +6,4 @@ import TourSuperclass.Counterexample
 import TourSuperclass.Winding
 import TourSuperclass.Insertion
 import TourSuperclass.Blocking
+import TourSuperclass.Edges

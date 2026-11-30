@@ -177,35 +177,29 @@ lemma length_edgeSet (L : List (V × V)) :
     simp only [length, sum_singleton, len_mk] at ih ⊢
     linarith
 
-/-- If `N ≤ 2δ`, then `H` contains a tour of length at most `N - δ` times any tour. -/
-theorem exists_tour_le {δ : ℕ} {H C : Finset (Sym2 V)} (hl : ∀ x ∈ H, ¬ x.IsDiag)
-    (hδ : ∀ v, δ ≤ deg H v) (h2 : Fintype.card V ≤ 2 * δ) (hC : IsTour C) :
-    ∃ T, IsTour T ∧ T ⊆ H ∧ length T ≤ (Fintype.card V - δ : ℕ) * length C := by
-  classical
-  obtain ⟨n, _, f, hn, rfl⟩ := hC
+lemma card_nb {H : Finset (Sym2 V)} (hl : ∀ x ∈ H, ¬ x.IsDiag) (x : V) :
+    #(nb (fun a b => s(a, b) ∈ H) univ x) + 1 + deg H x = Fintype.card V := by
+  have e : nb (fun a b => s(a, b) ∈ H) univ x =
+      (univ.erase x) \ ({v | s(x, v) ∈ H} : Finset V) := by
+    ext y; simp [nb]
+  have hsub : ({v | s(x, v) ∈ H} : Finset V) ⊆ univ.erase x := by
+    intro y hy
+    refine mem_erase.2 ⟨?_, mem_univ _⟩
+    rintro rfl
+    exact hl _ (mem_filter.1 hy).2 (Sym2.mk_isDiag_iff.2 rfl)
+  have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.2 ⟨x⟩
+  have := card_le_card hsub
+  rw [e, card_sdiff_of_subset hsub, deg_eq_card]
+  rw [card_erase_of_mem (mem_univ x), card_univ] at this ⊢
+  omega
+
+/-- A Hamiltonian cycle of winding number at most `a + 1` is a tour of at most `a + 1` times the
+length of the circle. -/
+lemma tour_of_good (hn : 3 ≤ n) (f : ZMod n ≃ V) {H : Finset (Sym2 V)} {a : ℕ} {t : List V}
+    (h : Good (fun a b => s(a, b) ∈ H) (fwd f) n univ a t) :
+    ∃ T, IsTour T ∧ T ⊆ H ∧ length T ≤ (a + 1 : ℕ) * total f := by
+  obtain ⟨htn, htV, htc, htb⟩ := h
   have hcard : Fintype.card V = n := by rw [← Fintype.card_congr f, ZMod.card]
-  have hV : Nonempty V := ⟨f 0⟩
-  have hnb : ∀ x, #(nb (fun a b => s(a, b) ∈ H) univ x) + 1 + deg H x = n := by
-    intro x
-    have e : nb (fun a b => s(a, b) ∈ H) univ x =
-        (univ.erase x) \ ({v | s(x, v) ∈ H} : Finset V) := by
-      ext y; simp [nb]
-    have hsub : ({v | s(x, v) ∈ H} : Finset V) ⊆ univ.erase x := by
-      intro y hy
-      refine mem_erase.2 ⟨?_, mem_univ _⟩
-      rintro rfl
-      exact hl _ (mem_filter.1 hy).2 (Sym2.mk_isDiag_iff.2 rfl)
-    have := card_le_card hsub
-    rw [e, card_sdiff_of_subset hsub, deg_eq_card]
-    rw [card_erase_of_mem (mem_univ x), card_univ, hcard] at this ⊢
-    omega
-  have hδn : δ + 1 ≤ n := by
-    have := hnb (f 0); have := hδ (f 0); omega
-  obtain ⟨t, htn, htV, htc, htb⟩ := exists_good (circ_fwd f) (by omega)
-    (H := fun a b => s(a, b) ∈ H) (fun x y h => by rwa [Sym2.eq_swap])
-    (fun x h => hl _ h (Sym2.mk_isDiag_iff.2 rfl)) n univ (n - δ - 1)
-    (by rw [card_univ, hcard]) (by rw [card_univ, hcard]; omega)
-    (fun x _ => by have := hnb x; have := hδ x; omega)
   have hmem : ∀ x, x ∈ t := fun x => List.mem_toFinset.1 (htV ▸ mem_univ x)
   have hlen : t.length = n := by
     rw [← List.toFinset_card_of_nodup htn, htV, card_univ, hcard]
@@ -215,16 +209,32 @@ theorem exists_tour_le {δ : ℕ} {H C : Finset (Sym2 V)} (hl : ∀ x ∈ H, ¬ 
     obtain ⟨p, hp, rfl⟩ := hx
     exact htc p hp
   · refine (length_edgeSet _).trans ?_
-    rw [length_tour hn, hcard]
     have h1 := cost_dist_le f t
     have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
     have htot : 0 ≤ total f := sum_nonneg fun _ _ => dist_nonneg
-    rw [show n - δ - 1 + 1 = n - δ by omega] at htb
-    have h3 : ((cost (fwd f) (carcs t) : ℕ) : ℝ) ≤ (n - δ : ℕ) * n := by exact_mod_cast htb
+    have h3 : ((cost (fwd f) (carcs t) : ℕ) : ℝ) ≤ (a + 1 : ℕ) * n := by exact_mod_cast htb
     have h4 := mul_le_mul_of_nonneg_left h3 htot
-    have h5 : n * cost (fun x y : V => dist x y) (carcs t) ≤ n * ((n - δ : ℕ) * total f) := by
+    have h5 : n * cost (fun x y : V => dist x y) (carcs t) ≤ n * ((a + 1 : ℕ) * total f) := by
       nlinarith
     exact le_of_mul_le_mul_left h5 hn0
+
+/-- If `N ≤ 2δ`, then `H` contains a tour of length at most `N - δ` times any tour. -/
+theorem exists_tour_le {δ : ℕ} {H C : Finset (Sym2 V)} (hl : ∀ x ∈ H, ¬ x.IsDiag)
+    (hδ : ∀ v, δ ≤ deg H v) (h2 : Fintype.card V ≤ 2 * δ) (hC : IsTour C) :
+    ∃ T, IsTour T ∧ T ⊆ H ∧ length T ≤ (Fintype.card V - δ : ℕ) * length C := by
+  obtain ⟨n, _, f, hn, rfl⟩ := hC
+  have hcard : Fintype.card V = n := by rw [← Fintype.card_congr f, ZMod.card]
+  have hnb := card_nb hl
+  have hδn : δ + 1 ≤ n := by
+    have := hnb (f 0); have := hδ (f 0); omega
+  obtain ⟨t, ht⟩ := exists_good (circ_fwd f) (by omega)
+    (H := fun a b => s(a, b) ∈ H) (fun x y h => by rwa [Sym2.eq_swap])
+    (fun x h => hl _ h (Sym2.mk_isDiag_iff.2 rfl)) n univ (n - δ - 1)
+    (by rw [card_univ, hcard]) (by rw [card_univ, hcard]; omega)
+    (fun x _ => by have := hnb x; have := hδ x; omega)
+  have := tour_of_good hn f ht
+  rw [length_tour hn, hcard]
+  rwa [show n - δ - 1 + 1 = n - δ by omega] at this
 
 /-- Any tour is at most `⌊N/2⌋` times any other. -/
 theorem tour_le_half {T C : Finset (Sym2 V)} (hT : IsTour T) (hC : IsTour C) :
@@ -328,15 +338,25 @@ noncomputable def clusterDist (n s : ℕ) (ε : ℝ) (a b : Fin n) : ℝ :=
     simp only [clusterDist, hab, ite_false] at h
     split_ifs at h <;> linarith
 
-/-- **Lower bound.** The factor `min (N / 2) (N - δ)` cannot be improved. -/
-theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (hη : 0 < η) :
-    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : MetricSpace V)
-      (H C : Finset (Sym2 V)), Fintype.card V = N ∧ (∀ x ∈ H, ¬ x.IsDiag) ∧
-      (∀ v, δ ≤ deg H v) ∧ (∃ T, IsTour T ∧ T ⊆ H) ∧ IsTour C ∧ 0 < length C ∧
-      ∀ T, IsTour T → T ⊆ H → ((min (N / 2) (N - δ) : ℕ) - η) * length C ≤ length T := by
-  set s := min (N / 2) (N - δ) with hs
-  have hs1 : 1 ≤ s := by omega
-  have hs2 : 2 * s ≤ N := by omega
+lemma card_low {N s : ℕ} (h : s ≤ N) : #({a | a.val < s} : Finset (Fin N)) = s := by
+  have : ({a | a.val < s} : Finset (Fin N)) =
+      (univ : Finset (Fin s)).map (Fin.castLEEmb h) := by
+    ext a
+    simp only [mem_filter, mem_univ, true_and, mem_map]
+    exact ⟨fun h => ⟨⟨a, h⟩, by ext; simp⟩, by rintro ⟨b, rfl⟩; simp⟩
+  rw [this, card_map, card_univ, Fintype.card_fin]
+
+/-- The two-cluster metric: some tour avoids every edge inside the first `s` vertices, and every
+such tour costs nearly `s` times the cheapest. -/
+theorem cluster_lower {N s : ℕ} (hN : 3 ≤ N) (hs1 : 1 ≤ s) (hs2 : 2 * s ≤ N) {η : ℝ}
+    (hη : 0 < η) :
+    ∃ _ : MetricSpace (Fin N),
+      (∃ T : Finset (Sym2 (Fin N)), IsTour T ∧
+        ∀ a b : Fin N, a.val < s → b.val < s → s(a, b) ∉ T) ∧
+      ∃ C : Finset (Sym2 (Fin N)), IsTour C ∧ 0 < length C ∧
+        ∀ T : Finset (Sym2 (Fin N)), IsTour T →
+          (∀ a b : Fin N, a.val < s → b.val < s → s(a, b) ∉ T) →
+          (s - η) * length C ≤ length T := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs1
   set ε : ℝ := min 1 (2 * η / (s * N)) with hε
@@ -352,12 +372,7 @@ theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (
   have hadj : ∀ a b, adj a b ↔ adj b a := fun a b => by
     simp only [adj, ne_comm, and_comm]
   let S : Finset (Fin N) := {a | a.val < s}
-  have hSc : #S = s := by
-    have : S = (univ : Finset (Fin s)).map (Fin.castLEEmb (by omega)) := by
-      ext a
-      simp only [S, mem_filter, mem_univ, true_and, mem_map]
-      exact ⟨fun h => ⟨⟨a, h⟩, by ext; simp⟩, by rintro ⟨b, rfl⟩; simp⟩
-    rw [this, card_map, card_univ, Fintype.card_fin]
+  have hSc : #S = s := card_low (by omega)
   let H := edgesOf adj hadj
   have hmem : ∀ a b, s(a, b) ∈ H ↔ adj a b := fun a b => mem_edgesOf a b
   have hloop : ∀ x ∈ H, ¬ x.IsDiag := by
@@ -424,8 +439,8 @@ theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (
     | _ a b =>
       rw [len_mk]
       exact dist_pos.2 fun h => hdiag (Sym2.mk_isDiag_iff.2 h)
-  refine ⟨Fin N, inferInstance, inferInstance, M, H, C, hcard, hloop,
-    fun v => le_trans (by omega) (hdeg v), ⟨T₀, hT₀, hT₀H⟩, hC, hCpos, fun T hT hTH => ?_⟩
+  refine ⟨M, ⟨T₀, hT₀, fun a b ha hb h => ((hmem a b).1 (hT₀H h)).2 ⟨ha, hb⟩⟩, C, hC, hCpos,
+    fun T hT hTS => ?_⟩
   have hlong : #{x ∈ T | isLong S x = true} = 2 * s := by
     rw [card_long, sum_congr rfl (g := fun _ => 2), sum_const, hSc, smul_eq_mul, mul_comm]
     intro u hu
@@ -435,7 +450,7 @@ theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (
     ext v
     simp only [mem_filter, mem_univ, true_and, and_iff_right_iff_imp]
     intro hv hvS
-    exact ((hmem u v).1 (hTH hv)).2 ⟨(mem_filter.1 hu).2, (mem_filter.1 hvS).2⟩
+    exact hTS u v (mem_filter.1 hu).2 (mem_filter.1 hvS).2 hv
   have hTlen : (2 * s : ℝ) ≤ length T := by
     have h1 : ∑ x ∈ T with isLong S x = true, (1 : ℝ) ≤ ∑ x ∈ T with isLong S x = true, len x := by
       refine sum_le_sum fun x hx => ?_
@@ -458,6 +473,52 @@ theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (
   · have h1 := mul_le_mul_of_nonneg_left hClen (not_le.1 hsη).le
     have h2 : 0 ≤ η * (N * ε) := by positivity
     nlinarith
+
+/-- **Lower bound.** The factor `min (N / 2) (N - δ)` cannot be improved. -/
+theorem min_degree_lower {N δ : ℕ} (hN : 3 ≤ N) (hδ : δ < N) {η : ℝ} (hη : 0 < η) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (_ : MetricSpace V)
+      (H C : Finset (Sym2 V)), Fintype.card V = N ∧ (∀ x ∈ H, ¬ x.IsDiag) ∧
+      (∀ v, δ ≤ deg H v) ∧ (∃ T, IsTour T ∧ T ⊆ H) ∧ IsTour C ∧ 0 < length C ∧
+      ∀ T, IsTour T → T ⊆ H → ((min (N / 2) (N - δ) : ℕ) - η) * length C ≤ length T := by
+  set s := min (N / 2) (N - δ) with hs
+  have hs1 : 1 ≤ s := by omega
+  have hs2 : 2 * s ≤ N := by omega
+  obtain ⟨M, ⟨T₀, hT₀, hT₀S⟩, C, hC, hCpos, hlow⟩ := cluster_lower hN hs1 hs2 hη
+  let adj : Fin N → Fin N → Prop := fun a b => a ≠ b ∧ ¬ (a.val < s ∧ b.val < s)
+  have hadj : ∀ a b, adj a b ↔ adj b a := fun a b => by
+    simp only [adj, ne_comm, and_comm]
+  have hmem : ∀ a b, s(a, b) ∈ edgesOf adj hadj ↔ adj a b := fun a b => mem_edgesOf a b
+  refine ⟨Fin N, inferInstance, inferInstance, M, edgesOf adj hadj, C, Fintype.card_fin N,
+    fun x => ?_, fun v => ?_, ⟨T₀, hT₀, fun x hx => ?_⟩, hC, hCpos, fun T hT hTH => ?_⟩
+  · induction x using Sym2.ind with
+    | _ a b => exact fun hx hd => ((hmem a b).1 hx).1 (Sym2.mk_isDiag_iff.1 hd)
+  · have hinj : N - s ≤ #{u | s(v, u) ∈ edgesOf adj hadj} := by
+      have hS : #({u | u.val < s} : Finset (Fin N)) = s := card_low (by omega)
+      by_cases hv : v.val < s
+      · have e : (univ \ ({u | u.val < s} : Finset (Fin N))) ⊆
+            ({u | s(v, u) ∈ edgesOf adj hadj} : Finset (Fin N)) := by
+          intro u hu
+          simp only [mem_sdiff, mem_univ, true_and, mem_filter] at hu
+          refine mem_filter.2 ⟨mem_univ _, (hmem v u).2 ⟨?_, fun h => hu h.2⟩⟩
+          rintro rfl
+          exact hu hv
+        have := card_le_card e
+        rwa [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, hS] at this
+      · have e : univ.erase v ⊆ ({u | s(v, u) ∈ edgesOf adj hadj} : Finset (Fin N)) := by
+          intro u hu
+          exact mem_filter.2 ⟨mem_univ _, (hmem v u).2 ⟨(mem_erase.1 hu).1.symm, fun h => hv h.1⟩⟩
+        have := card_le_card e
+        rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin] at this
+        omega
+    rw [deg_eq_card]
+    omega
+  · have hd := hT₀.loopless x hx
+    revert hx hd
+    induction x using Sym2.ind with
+    | _ a b =>
+      exact fun hx hd => (hmem a b).2 ⟨fun h => hd (Sym2.mk_isDiag_iff.2 h),
+        fun h => hT₀S a b h.1 h.2 hx⟩
+  · exact hlow T hT fun a b ha hb h => ((hmem a b).1 (hTH h)).2 ⟨ha, hb⟩
 
 end Lower
 

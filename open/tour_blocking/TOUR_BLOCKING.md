@@ -60,9 +60,13 @@ Let |S| ≥ 2a+4. Write M(x) for the non-neighbours of x. A *state* is a cycle U
 
 *Proof.* Let D = deg(M). A subgraph of minimum degree D has at least D(D+1)/2 edges, so D+1 ≤ s. The clique K_s gives the lower bound (extra edges only increase ρ).
 
-Start with the vertices of degree 0 in M, at least N−2m ≥ m+2 of them, in C order: W = 1. Add the others so that each v has at most D non-neighbours among the vertices already present. Keep W ≤ D+1.
-- If W ≤ D, insert v into an arc with both ends adjacent to it. At most 2D ≤ m+1 arcs are excluded.
-- If W = D+1, the run argument replaces a path P ⊆ M(v) of b vertices by v and lowers W by b. If b ≥ 1, reinsert P as one path p_1 > … > p_b into an arc x→x' with x ~ p_1, x' ~ p_b. At most deg_M(p_1) + deg_M(p_b) ≤ m+1 arcs are excluded, and the tour still contains all ≥ m+2 starting vertices. With the numbering started after v, P has length (b−1)N − d(p_b, p_1), and d(x, p_1) + d(p_b, x') − d(x, x') ≤ d(p_b, p_1) + N, since the two sides are congruent mod N and the left side is below 2N. So W grows by at most b. ∎
+Let B be the set of vertices of degree 0 in M, and g(p) the degree of p in M. The other 2m − g(p) edge-ends of M lie outside p, so at most 1 + 2m − g(p) vertices are outside B. Hence |B| ≥ m + 1 + g(p) ≥ 2g(p) + 1 for every p.
+
+Start with B, in C order: W = 1. Add the other vertices so that each v has at most D non-neighbours among the vertices already present. Keep W ≤ D+1.
+- If W ≤ D, insert v into a step with both ends adjacent to it. At most 2g(v) < |B| steps are excluded.
+- If W = D+1, the window argument of section 2 replaces a path P ⊆ M(v) of b vertices by v and lowers W by b. If b ≥ 1, reinsert P as one path, from p to q, into a step x→x' with x ~ p and q ~ x'. At most g(p) + g(q) < |B| steps are excluded, and all of B is still in the cycle, because P contains no vertex of B. Putting a path of b vertices into a step adds at most b to W. ∎
+
+(The first version of this proof excluded at most m+1 steps, which is wrong when p = q. The bound on |B| repairs it.)
 
 **Any N.** For every Hamiltonian H, ρ(H) ≤ 4√m + 1. Let τ = 2√m, a = ⌊τ⌋ and B = {v : deg_M(v) > τ}, so |B| ≤ 2m/τ. Every edge costs at most w/2, where w = w(C_min). If N ≤ 4|B| + 2a + 2, then ρ ≤ N/2 ≤ 2|B| + a + 1. Otherwise:
 1. Take a Hamiltonian cycle Q of H. The Q-edges meeting B form at most |B| paths with ends outside B, with at most 2|B| edges.
@@ -124,7 +128,9 @@ The two agreed in all 90 trials. This is small N, where the LP is usually tight,
 
 Theorem 1 is machine-checked in Lean, with no `sorry` and standard axioms only: `min_degree_upper` and `min_degree_lower` in `lean/TourSuperclass/Blocking.lean`, using the proposition (`exists_good` in `Insertion.lean`) and Dirac's theorem, also proved there. The upper bound holds for pseudometrics and every tour C. The lower bound gives, for each η > 0, a metric space in which every tour of H costs at least min(⌊N/2⌋, N−δ) − η times some tour.
 
-Not formalized: section 1, Theorem 2, the 4√m bound, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+Theorem 2 is machine-checked too, with standard axioms only: `edges_upper` and `edges_lower` in `lean/TourSuperclass/Edges.lean`. For N ≥ 3m+2 and exactly m missing edges, `edges_upper` gives a tour in H of length at most s times any tour whenever m < (s+1)s/2, and `edges_lower` (m ≥ 1, s ≥ 1, s(s−1)/2 ≤ m) gives metric spaces with ratio at least s − η. The refinement with degeneracy in place of s − 1 is not formalized.
+
+Not formalized: section 1, the 4√m bound, the degeneracy refinement, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 

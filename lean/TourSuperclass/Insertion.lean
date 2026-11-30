@@ -602,6 +602,77 @@ lemma grow (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x)
   rw [hnl, hlen] at this
   omega
 
+/-- If `v` has fewer non-neighbours on a cycle than its winding number, `v` can replace a path of
+non-neighbours, saving one unit of winding per vertex removed. -/
+lemma replace_window (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x) {t : List V}
+    (htn : t.Nodup) (htc : Cyc H t) {v : V} (hvt : v ∉ t) {k : ℕ} (hk : cost d (carcs t) = k * N)
+    (hbad : t.countP (fun z => !decide (H v z)) < k)
+    (h2 : t.countP (fun z => !decide (H v z)) + 2 ≤ t.length) :
+    ∃ c mid : List V, (mid ++ c).Perm (v :: t) ∧ 2 ≤ c.length ∧ Cyc H c ∧
+      cost d (carcs c) + mid.length * N = cost d (carcs t) ∧ (∀ z ∈ mid, ¬ H v z) ∧
+      (mid ≠ [] → ∃ p ∈ mid, ∃ q ∈ mid, ∀ x x', H x p → H q x' →
+        ∀ e ∈ arcs x mid x', H e.1 e.2) := by
+  have hmiss := miss_cycle hc v (t := t) (by rintro rfl; simp at h2) hvt
+  have hm : k + cost (miss d v) (carcs t) = t.length := by
+    rw [hk, ← add_mul] at hmiss
+    exact Nat.eq_of_mul_eq_mul_right hN hmiss
+  let good : V → Bool := fun z => decide (H v z)
+  have hgood : t.length = t.countP good + t.countP (fun z => !decide (H v z)) := by
+    have h1 := List.length_eq_countP_add_countP good (l := t)
+    rw [h1]; congr 1
+  obtain ⟨u₀, hu₀, hgu₀⟩ := List.countP_pos_iff.1 (show 0 < t.countP good by omega)
+  obtain ⟨l, hrot⟩ := mem_rot hu₀
+  have hcl : t.countP good = (u₀ :: l).countP good := hrot.perm.countP_eq good
+  have hcm : cost (miss d v) (carcs t) = cost (miss d v) (arcs u₀ l u₀) :=
+    cost_perm _ hrot.carcs
+  rcases window (miss d v) good u₀ hgu₀ l.length l u₀ le_rfl hgu₀ with
+    ⟨A, B, mid, u, u', e, hu, hu', hmid, h0⟩ | hw
+  swap
+  · omega
+  rcases window_rot e with ⟨rfl, rfl, rfl⟩ | ⟨rest, hr2⟩
+  · have : l.countP good = 0 := List.countP_eq_zero.2 fun z hz => by simp [hmid z hz]
+    rw [List.countP_cons, this] at hcl
+    simp only [hu, ite_true] at hcl
+    omega
+  have hp2 := hrot.perm.trans hr2.perm
+  have hcost : cost d (carcs t) = cost d (carcs (u :: (mid ++ u' :: rest))) := by
+    rw [cost_perm d hrot.carcs, cost_perm d hr2.carcs]
+  have hcyc := hr2.cyc (hrot.cyc htc)
+  have hvm : v ∉ mid := fun h => hvt (hp2.mem_iff.2 (by simp [h]))
+  have hmp := miss_path hc v u mid u' hvm
+  rw [h0] at hmp
+  refine ⟨v :: u' :: (rest ++ [u]), mid, ?_, by simp, ?_, ?_, ?_, ?_⟩
+  · refine List.Perm.trans ?_ (hp2.symm.cons v)
+    refine List.perm_iff_count.2 fun z => ?_
+    simp only [List.count_cons, List.count_append, List.count_nil]
+    ring
+  · intro p hp
+    have hp' : p = (v, u') ∨ p ∈ arcs u' rest u ∨ p = (u, v) := by
+      simpa [carcs, arcs, arcs_append] using hp
+    rcases hp' with rfl | hp | rfl
+    · simpa [good] using hu'
+    · exact hcyc p (by simp [carcs, arcs_append, hp])
+    · exact hs _ _ (by simpa [good] using hu)
+  · rw [hcost]
+    simp only [carcs, arcs, arcs_append, cost_append, cost_cons, cost_nil] at hmp ⊢
+    omega
+  · intro z hz; simpa [good] using hmid z hz
+  · intro hne
+    have hin : ∀ p ∈ arcs u mid u', H p.1 p.2 := fun p hp =>
+      hcyc p (by simp [carcs, arcs_append, hp])
+    cases mid with
+    | nil => exact absurd rfl hne
+    | cons p m =>
+      rcases List.eq_nil_or_concat m with rfl | ⟨m', q, rfl⟩
+      · exact ⟨p, by simp, p, by simp, fun x x' hx hx' => by simpa [arcs] using ⟨hx, hx'⟩⟩
+      · refine ⟨p, by simp, q, by simp, fun x x' hx hx' e he => ?_⟩
+        have he' : e = (x, p) ∨ e ∈ arcs p m' q ∨ e = (q, x') := by
+          simpa [arcs, arcs_append] using he
+        rcases he' with rfl | he | rfl
+        · exact hx
+        · exact hin e (by simp [arcs, arcs_append, he])
+        · exact hx'
+
 /-- **Proposition.** On a circle, a graph on `≥ 2a + 2` vertices with at most `a` non-neighbours
 per vertex has a Hamiltonian cycle of winding number at most `a + 1`. -/
 theorem exists_good (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x)
@@ -634,72 +705,23 @@ theorem exists_good (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x)
       rw [hk, ← add_mul]
       exact Nat.mul_le_mul_right N (by omega)
     obtain rfl : k = a + 1 := by omega
-    have hmiss := miss_cycle hc v (t := t) (by rintro rfl; simp at htl; omega) hvt
-    have hm : a + 1 + cost (miss d v) (carcs t) = t.length := by
-      rw [hk, ← add_mul] at hmiss
-      exact Nat.eq_of_mul_eq_mul_right hN hmiss
-    let good : V → Bool := fun z => decide (H v z)
-    have hgood : t.length ≤ t.countP good + a := by
-      have h1 := List.length_eq_countP_add_countP good (l := t)
-      have h2 : t.countP (fun z => decide ¬ good z = true) ≤ a := by
-        rw [countP_eq htn]
-        refine (card_le_card fun z hz => ?_).trans (hM v hv)
-        simp only [mem_filter, List.mem_toFinset, good, decide_eq_true_eq] at hz
-        exact mem_filter.2 ⟨((htm z).1 hz.1).2, ((htm z).1 hz.1).1, hz.2⟩
-      omega
-    obtain ⟨u₀, hu₀, hgu₀⟩ := List.countP_pos_iff.1 (show 0 < t.countP good by omega)
-    obtain ⟨l, hrot⟩ := mem_rot hu₀
-    have hcl : t.countP good = (u₀ :: l).countP good := hrot.perm.countP_eq good
-    have hcm : cost (miss d v) (carcs t) = cost (miss d v) (arcs u₀ l u₀) :=
-      cost_perm _ hrot.carcs
-    rcases window (miss d v) good u₀ hgu₀ l.length l u₀ le_rfl hgu₀ with
-      ⟨A, B, mid, u, u', e, hu, hu', hmid, h0⟩ | hw
-    swap
-    · omega
-    rcases window_rot e with ⟨rfl, rfl, rfl⟩ | ⟨rest, hr2⟩
-    · have : l.countP good = 0 := List.countP_eq_zero.2 fun z hz => by simp [hmid z hz]
-      rw [List.countP_cons, this] at hcl
-      simp only [hu, ite_true] at hcl
-      omega
-    have hp2 := hrot.perm.trans hr2.perm
-    have hcost : cost d (carcs t) = cost d (carcs (u :: (mid ++ u' :: rest))) := by
-      rw [cost_perm d hrot.carcs, cost_perm d hr2.carcs]
-    have hnd := hp2.nodup_iff.1 htn
-    have hvm : v ∉ mid := fun h => hvt (hp2.mem_iff.2 (by simp [h]))
-    have hmp := miss_path hc v u mid u' hvm
-    rw [h0] at hmp
-    have hsub : List.Sublist (u :: u' :: rest) (u :: (mid ++ u' :: rest)) :=
-      (List.sublist_append_right mid (u' :: rest)).cons_cons u
-    have hlt : t.length = mid.length + rest.length + 2 := by
-      rw [hp2.length_eq]; simp; omega
-    refine ⟨v :: u' :: (rest ++ [u]), ?_⟩
-    have hperm : (v :: u' :: (rest ++ [u])).Perm (v :: u :: u' :: rest) := by
-      refine List.perm_iff_count.2 fun z => ?_
-      simp only [List.count_cons, List.count_append, List.count_nil]
-      ring
-    have hca : ∀ p ∈ carcs (v :: u' :: (rest ++ [u])), p = (v, u') ∨ p ∈ arcs u' rest u ∨
-        p = (u, v) := by
-      intro p hp
-      simpa [carcs, arcs, arcs_append] using hp
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [hperm.nodup_iff]
-      exact List.nodup_cons.2 ⟨fun h => hvt (hp2.mem_iff.2 (hsub.subset h)), hnd.sublist hsub⟩
-    · intro z hz
-      rcases List.mem_cons.1 (hperm.mem_iff.1 hz) with rfl | hz
+    have hbad : t.countP (fun z => !decide (H v z)) ≤ a := by
+      rw [countP_eq htn]
+      refine (card_le_card fun z hz => ?_).trans (hM v hv)
+      simp only [mem_filter, List.mem_toFinset, Bool.not_eq_true', decide_eq_false_iff_not] at hz
+      exact mem_filter.2 ⟨((htm z).1 hz.1).2, ((htm z).1 hz.1).1, hz.2⟩
+    obtain ⟨c, mid, hp, hc2, hcc, hcost, _⟩ :=
+      replace_window hc hN hs htn htc hvt hk (by omega) (by omega)
+    have hnd : (mid ++ c).Nodup := hp.nodup_iff.2 (List.nodup_cons.2 ⟨hvt, htn⟩)
+    have hl : mid.length + c.length = t.length + 1 := by simpa using hp.length_eq
+    refine ⟨c, (List.nodup_append.1 hnd).2.1, fun z hz => ?_, hc2, hcc, ?_⟩
+    · rcases List.mem_cons.1 (hp.mem_iff.1 (List.mem_append_right mid hz)) with rfl | hz
       · exact hv
-      · exact ((htm z).1 (hp2.mem_iff.2 (hsub.subset hz))).2
-    · simp
-    · intro p hp
-      rcases hca p hp with rfl | hp | rfl
-      · simpa [good] using hu'
-      · have := hr2.cyc (hrot.cyc htc)
-        exact this p (by simp [carcs, arcs_append, hp])
-      · exact hs _ _ (by simpa [good] using hu)
-    · rw [hk] at hcost
-      have hSl : #S = mid.length + rest.length + 3 := by omega
+      · exact ((htm z).1 hz).2
+    · have hSl : #S = mid.length + c.length := by omega
+      rw [hk] at hcost
       rw [hSl]
-      simp only [carcs, arcs, arcs_append, cost_append, cost_cons, cost_nil, List.length_cons,
-        List.length_append, List.length_nil, add_mul] at hcost hmp ⊢
+      simp only [add_mul] at hcost ⊢
       omega
   -- enlarge it until it is everything
   have hle : ∀ t, St H d N S a t → t.length ≤ #S := fun t ht => by
