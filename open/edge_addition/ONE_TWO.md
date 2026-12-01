@@ -4,7 +4,7 @@ Issue #30, continuing `GOOD_START.md`. Distances are 1 on the edges of a graph F
 
 **Question.** Can a polynomial-time algorithm find, for every δ > 0, a graph with O_δ(N) edges containing a tour of length at most (1+δ)·opt?
 
-It is **open here**. What follows reduces it to sparsifying F, settles two kinds of F, rules out two natural constructions, and shows that the natural robust strengthening is false. The benchmark is 8/7, the best known approximation ratio (Berman and Karpinski, seen in a search extract), which gives a graph with N edges containing an 8/7 tour. An approximation better than 535/534 is NP-hard (same source), but a sparse graph need not reveal its best tour.
+It is **open here**. What follows reduces it to sparsifying F, settles two kinds of F, rules out several natural constructions, and shows that the natural robust strengthening is false. The benchmark is 8/7, the best known approximation ratio (Berman and Karpinski, seen in a search extract), which gives a graph with N edges containing an 8/7 tour. An approximation better than 535/534 is NP-hard (same source), but a sparse graph need not reveal its best tour.
 
 The linking lemma is machine-checked (`linking` and `linking_sparse` in `lean/TourSuperclass/Linking.lean`, standard axioms only). The rest is on paper, not refereed or formalized.
 
@@ -52,9 +52,9 @@ Take S = X and T = Y, and let H be a subgraph. Some r has |H ∩ M_r| ≤ |H|/k.
 
 **What this does and does not show.** It rules out this route: any sparsifier that treats the free set T' as arbitrary needs a superlinear number of edges. It does not rule out sparse graphs containing a near-optimal tour. There, the T-edges are part of the input (and all kept), so the algorithm may use them to tell which sets T' can occur. A barrier for the real question would have to hide the right T' computationally, for example by composing many hard instances, as in the exact case of `GOOD_START.md`. In the other direction, the same paper shows that a forest is enough for a factor 3/4 in a related one-sided problem (its Theorem 5.1).
 
-## 5. Five more candidates (issue #31)
+## 5. Five more candidates, and their union (issue #31)
 
-A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges of the largest linear forest, when F is (nearly) Hamiltonian. All of the following but the last lose more. All losses are up to O(1).
+A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges of the largest linear forest, when F is (nearly) Hamiltonian. All of the following lose at least that much. All losses are up to O(1).
 
 **Layers.** Let M_1 be a maximum 2-matching of F, M_2 one of F − M_1, and so on, and F' = M_1 ∪ … ∪ M_c.
 
@@ -77,12 +77,23 @@ Let M_2 be uniform among the maximum 2-matchings of the rest. They saturate ever
 
 **Evenly spread subgraph alone.** Choose F' of maximum degree d on one side and as even as possible on the other. Take vertex sets S_1, S_2, T_1, T_2, T_3 of sizes s, s, s, 2s, s, with S_1–T_2 and S_2–T_1 complete, a critical cycle alternating between S_1 and T_1, a path alternating between S_2 and T_3, and a cycle on T_2. Spreading the d edges of each vertex of S_1 ∪ S_2 evenly keeps no critical edge, and T_1 can only be reached through S_2, which T_3 needs. The loss is about s = N/6. Computed with a minimum-cost flow (ties broken against the critical edges) for s = 6, 8, 10 and d = 6: ℓ drops from 35, 47, 59 to 29, 39, 49.
 
-**Evenly spread subgraph and layers together** is *not* refuted. The natural combination of the two examples (triangles, with S_2 and T_3 as decoys for T_1) has a loss of about 0.115N < N/7 at its best sizes (an estimate, not computed). Nothing is proved about this candidate.
+**All of them together** do not beat 8/7 either. Let F' be the union of an evenly spread subgraph of maximum degree d, c successive maximum 2-matchings, and all edges at vertices of degree at most D. For fixed c, d, D there are F for which this loses N/7 − O(1), if ties are broken badly, so the ratio is at least 8/7 − o(1).
 
-`layers.py` runs the computations. Apart from the random-tie example, the counterexamples break ties adversarially. For the triangle-free variant and the evenly spread subgraph the loss is computed and argued, not proved.
+*Example.* Take the s triangle blocks x_i, t_i, t_i' and the critical edges t_i' x_{i+1}. Add *two* rings, y_1 z_1 y_2 z_2 … and a_1 b_1 a_2 b_2 …, each with 2s vertices, all edges x_i y_j, and all edges t_i' a_j. N = 7s.
+- ℓ(F) ≥ 7s − 3.
+- *Spread.* Keep all block and ring edges, d − 2 edges x_i y_j at each x_i and y_j, and d − 2 edges t_i' a_j at each t_i' and a_j. Every vertex then has degree min(d, its degree in F). No subgraph of maximum degree d has more edges or more even degrees at any vertex, however evenness is measured. No critical edge is kept.
+- *Layers.* M_1 is all block and ring edges, which is N. Every remaining edge touches some x_i or some a_j, so later layers have at most 4s edges, and can consist of 2s edges x–y and 2s edges t'–a.
+- *Low degrees.* Critical edges join vertices of degree at least s + 3.
+- *ℓ(F') ≤ 6s.* Let u_i and v_i be the numbers of forest edges x_i–y and t_i'–a. On the rings, the z_j are missing at least Σ u_i in degree and the b_j at least Σ v_i, as in the layers example. Block i uses at most 2 of its 3 edges, so its three vertices are missing at least 6 − 4 − u_i − v_i. The total missing degree is at least 2s, so ℓ(F') ≤ 7s − s. ∎
+
+`layers.py combined` builds F', asserts each of these properties (each layer is verified to be maximum), and computes ℓ exactly: for (s, d) = (6, 4), (6, 6), (8, 6), (10, 8), ℓ drops from 41, 41, 55, 69 to 36, 36, 48, 60, which is N − N/7 each time.
+
+**What survives.** With blocks of m + 1 vertices (x_i and a path of m), the same count gives a loss of N/(m+5). So if the layers are required to be *triangle-free* 2-matchings, the example only loses N/8 (computed: 47 to 42, 63 to 56), and the combination is not refuted. The natural candidate is therefore: an evenly spread subgraph, and layers of maximum 2-matchings without short cycles. Maximum triangle-free 2-matchings (with edges used at most once) are known to be computable in polynomial time (recalled, not checked). Nothing is proved about this candidate. A rule that breaks ties well in the spread step is not excluded either.
+
+`layers.py` runs the computations. Apart from the random-tie example, the counterexamples break ties adversarially. For the layers-only triangle-free variant and the evenly spread subgraph alone the loss is computed and argued, not proved.
 
 ## Open
 
 - The question above. Its one-sided matching version is answered (no).
 - Any polynomial-time sparse graph containing a tour better than 8/7 for every F.
-- Does an evenly spread subgraph together with several maximum 2-matchings guarantee a ratio below 8/7? (Each alone does not.)
+- Does an evenly spread subgraph together with several maximum *triangle-free* 2-matchings guarantee a ratio below 8/7? (With unrestricted 2-matchings it does not.)

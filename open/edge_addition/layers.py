@@ -2,6 +2,7 @@
 
 Usage: python layers.py fair     evenly spread subgraph of maximum degree d
        python layers.py random   layers with ties broken at random
+       python layers.py combined all of the rules together
        python layers.py layers   union of successive maximum 2-matchings
 """
 import sys
@@ -158,5 +159,46 @@ def random_layers():
               f"{np.mean(ks):.1f} on average (sqrt(2s)={np.sqrt(2 * s):.1f})", flush=True)
 
 
+def combined():
+    """Evenly spread subgraph, layers, and all edges at low-degree vertices, together. Blocks: x_i and a path of m
+    vertices, closed to a cycle. Two rings y z y z.. and a b a b.. ; x-y and a-(path end) complete; critical edges."""
+    for m, s, d in ((2, 6, 4), (2, 6, 6), (2, 8, 6), (2, 10, 8), (3, 6, 6), (3, 8, 6)):
+        P = [[s + m * i + k for k in range(m)] for i in range(s)]
+        o = s + m * s
+        Y, Z = [o + 2 * i for i in range(s)], [o + 2 * i + 1 for i in range(s)]
+        A, B = [o + 2 * s + 2 * i for i in range(s)], [o + 2 * s + 2 * i + 1 for i in range(s)]
+        n, end = o + 4 * s, [q[-1] for q in P]
+        kept = {tuple(sorted(e)) for q in P for e in zip(q, q[1:])}
+        kept |= {(i, q[0]) for i, q in enumerate(P)} | {(i, q[-1]) for i, q in enumerate(P)}
+        kept |= {tuple(sorted(e)) for e in cycle(list(range(o, o + 2 * s))) + cycle(list(range(o + 2 * s, n)))}
+        crit = {((i + 1) % s, end[i]) for i in range(s)}
+        F = kept | crit | {(i, y) for i in range(s) for y in Y} | {(t, a) for t in end for a in A}
+        spreadK = set(kept)
+        for i in range(s):
+            for j in range(d - 2):
+                spreadK |= {(i, Y[(i + j) % s]), (end[i], A[(i + j) % s])}
+        deg, full = [0] * n, [0] * n
+        for a, b in spreadK:
+            deg[a] += 1
+            deg[b] += 1
+        for a, b in F:
+            full[a] += 1
+            full[b] += 1
+        # as even as possible: every vertex has degree min(d, its degree in F), so no rule can do better
+        assert spreadK <= F and all(x == min(d, y) for x, y in zip(deg, full))
+        layers_ = [kept] + [{e for i in range(s) for k in (0, 1) for e in
+                            ((i, Y[(i + 2 * j + k) % s]), (end[i], A[(i + 2 * j + k) % s]))} for j in range(2)]
+        rest = set(F)
+        for x in layers_:
+            assert x <= rest and len(x) == solve(n, sorted(rest), 2)
+            rest -= x
+        low = {v for v in range(n) if full[v] <= 4}
+        assert s < 5 or not any(a in low or b in low for a, b in crit)
+        H = spreadK.union(*layers_) | {e for e in F if e[0] in low or e[1] in low}
+        assert not H & crit
+        a, b = solve(n, sorted(F), 2, True), solve(n, sorted(H), 2, True)
+        print(f"blocks of {m + 1}, s={s}, d={d}: N={n}, l(F)={a}, l(F')={b}, bound {n - s} = N - N/{m + 5}", flush=True)
+
+
 if __name__ == "__main__":
-    {"fair": fair, "layers": layers, "random": random_layers}[sys.argv[1]]()
+    {"fair": fair, "layers": layers, "random": random_layers, "combined": combined}[sys.argv[1]]()
