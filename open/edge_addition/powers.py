@@ -1,4 +1,4 @@
-"""The power theorem of SPECIAL_METRICS.md, run literally.
+"""Brute-force checks for SPECIAL_METRICS.md, and the weaker theorem with power 3D - 2.
 
 Usage: python powers.py walk       random bounded-degree graphs and closed walks
        python powers.py euclid     greedy spanners of random points; compares with the optimal tour
