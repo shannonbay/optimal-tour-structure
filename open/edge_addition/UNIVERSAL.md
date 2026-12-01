@@ -8,6 +8,8 @@ Issue #34. Let S be a connected graph on N ≥ 4 vertices. A weighting gives eve
 - `k2_tight`: for a factor c < 3/2 (so also for optimal tours), n(n−2) ≤ 2·(number of pairs) for K₂,ₙ, which is bound (a), (b) below;
 - `k2_factor`: for an integer c with c + 3 ≤ n, n² ≤ 2(c+1)·(number of pairs) + (c+1)n, which is bound (c).
 
+In `lean/TourSuperclass/Bonds.lean`, also with standard axioms only: `bond_lower` and `bond_upper` (k(C)/2 ≤ f(C) ≤ k(C)), `cross_K2` and `cross_XL` (with a covering model of K₂,ₜ or X_m, every tour crosses some bond at least t − 1 or m times), and `no_good_tour_K2`, `no_good_tour_XL` (so for some weighting it has length at least t − 1 or m, while some tour has length at most 2). That the minors must be bounded is therefore machine-checked; that this suffices is on paper and uses Ding's theorem.
+
 In Lean a weighting is a pseudometric whose distances are lengths of walks in S (`GraphMetric`), so distances may be 0; continuity, which passes to positive weights, is on paper. Also on paper only: that outerplanar graphs satisfy the inequalities, and that a connected graph that is not outerplanar has such a model.
  The direction "outerplanar ⇒ one tour" is close to known: Kalmanson (1975) showed that his inequalities make the cyclic order optimal, and Deineko, Rudolf and Woeginger that a master tour exists exactly for Kalmanson matrices (both from abstracts and later papers). Recent preprints connect Kalmanson metrics with outer faces ([arXiv:2607.02883](https://arxiv.org/abs/2607.02883), [arXiv:2606.25827](https://arxiv.org/abs/2606.25827), seen in search extracts only). Short searches did not find the characterization. Checks: `universal.py`.
 
