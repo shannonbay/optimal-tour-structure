@@ -207,7 +207,7 @@ theorem exists_good_edges [Fintype V] (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y
         have hbt : b ∈ mid ++ c := hp.mem_iff.2
           (List.mem_cons_of_mem _ ((htm b).2 ⟨fun h => hvB (h ▸ hb), hBS hb⟩))
         rcases List.mem_append.1 hbt with h | h
-        · exact absurd (hs _ _ (hBadj b hb v fun h' => hvB (h' ▸ hb))) (hmid b h)
+        · exact absurd (hs _ _ (hBadj b hb v fun h' => hvB (h' ▸ hb))) (hmid b h).2
         · exact h
       have hBp := hB p
       have hBq := hB q

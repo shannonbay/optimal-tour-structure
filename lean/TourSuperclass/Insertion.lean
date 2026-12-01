@@ -609,7 +609,7 @@ lemma replace_window (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x
     (hbad : t.countP (fun z => !decide (H v z)) < k)
     (h2 : t.countP (fun z => !decide (H v z)) + 2 ≤ t.length) :
     ∃ c mid : List V, (mid ++ c).Perm (v :: t) ∧ 2 ≤ c.length ∧ Cyc H c ∧
-      cost d (carcs c) + mid.length * N = cost d (carcs t) ∧ (∀ z ∈ mid, ¬ H v z) ∧
+      cost d (carcs c) + mid.length * N = cost d (carcs t) ∧ (∀ z ∈ mid, z ≠ v ∧ ¬ H v z) ∧
       (mid ≠ [] → ∃ p ∈ mid, ∃ q ∈ mid, ∀ x x', H x p → H q x' →
         ∀ e ∈ arcs x mid x', H e.1 e.2) := by
   have hmiss := miss_cycle hc v (t := t) (by rintro rfl; simp at h2) hvt
@@ -656,7 +656,7 @@ lemma replace_window (hc : Circ N d) (hN : 0 < N) (hs : ∀ x y, H x y → H y x
   · rw [hcost]
     simp only [carcs, arcs, arcs_append, cost_append, cost_cons, cost_nil] at hmp ⊢
     omega
-  · intro z hz; simpa [good] using hmid z hz
+  · intro z hz; exact ⟨fun e => hvm (e ▸ hz), by simpa [good] using hmid z hz⟩
   · intro hne
     have hin : ∀ p ∈ arcs u mid u', H p.1 p.2 := fun p hp =>
       hcyc p (by simp [carcs, arcs_append, hp])

@@ -232,7 +232,15 @@ Theorem 2 is machine-checked for every N, with standard axioms only: `missing_up
 
 They use the weight-independent proposition (`few`), the stripping lemma (`Strip.lean`), and Chvátal's theorem with and without a prescribed edge (`Chvatal.lean`). The earlier `edges_upper` and `edges_lower` (N ≥ 3m+2, `Edges.lean`) have a separate proof. The Lean proof needs no bonus: in place of invariant 3 it keeps "fewer than s₀(s₀+1)/2 edges are missing inside R" and "at most s₀(s₀+3)/2 missing edges avoid K", which cover both starts. It found no gap in the written proof. The refinement with degeneracy in place of s − 1 is not formalized.
 
-Not formalized: section 1, the degeneracy refinement, Theorem 3 and the family before it, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
+Theorem 3 is machine-checked too, with standard axioms only: `forest_upper` and `forest_lower` in `lean/TourSuperclass/ForestTour.lean`.
+- `forest_upper`: in a finite pseudometric space on N ≥ 6 points, a loopless graph that contains a tour, and whose missing edges form an acyclic graph (Mathlib's `IsAcyclic`) that is not a double star, contains a tour of length at most 2 times any tour.
+- `forest_lower`: if the missing edges contain a double star, then for every η > 0 some metric space on the same vertices has a tour C of positive length such that every tour in the graph costs at least (3 − η)·C. Neither a forest nor N ≥ 6 is assumed.
+
+The definition to review is `DoubleStar`. It asks for hubs u, w joined by a missing edge, each with at least three missing edges, and every other vertex missing an edge to u or w. For a forest this is the double star above.
+
+The Lean proof does not use the exhaustive check for N ≤ 9. Its induction starts at N ≤ 5, and it stops at "some vertex has exactly two neighbours", which case 1 settles directly. One finite check remains, for 7 vertices and a vertex with exactly 3 missing edges (`Seven.lean`). It is evaluated by the kernel (`decide +kernel`, not `native_decide`). The leaf z in case 2 comes from counting edges, for N ≥ 8. No gap was found in the written proof.
+
+Not formalized: section 1, the degeneracy refinement, the family for D ≥ 2, and sections 4 and 5. They are proved on paper and not refereed. Two web searches (the metric ratio with missing edges; Hamiltonian cycles with few descents) found no prior work, which is weak evidence. Section 4 is known up to the choice of proof. Section 5 is a standard LP duality observation plus a small experiment.
 
 ## Open
 

@@ -10,3 +10,9 @@ import TourSuperclass.Edges
 import TourSuperclass.Chvatal
 import TourSuperclass.Strip
 import TourSuperclass.Missing
+import TourSuperclass.Laps
+import TourSuperclass.Star
+import TourSuperclass.Seven
+import TourSuperclass.SevenVertices
+import TourSuperclass.Forest
+import TourSuperclass.ForestTour
