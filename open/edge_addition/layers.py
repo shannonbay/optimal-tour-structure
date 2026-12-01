@@ -1,6 +1,7 @@
 """Counterexamples to sparse subgraphs meant to preserve the largest linear forest (ONE_TWO.md, section 5).
 
 Usage: python layers.py fair     evenly spread subgraph of maximum degree d
+       python layers.py random   layers with ties broken at random
        python layers.py layers   union of successive maximum 2-matchings
 """
 import sys
@@ -109,5 +110,53 @@ def layers():
               f"loss {a - b} (about N/{m + 3}; N/7={n / 7:.1f})", flush=True)
 
 
+def random_layers():
+    """The triangle example without its last critical edge, so that the first layer has no ties. Later layers:
+    maximum 2-matchings of largest random weight, and Markov chain samples of uniform ones."""
+    rng = np.random.default_rng(31)
+    s = 6  # the first layer is unique
+    n, Y = 5 * s, [3 * s + 2 * i for i in range(s)]
+    tri = [e for i in range(s) for e in ((i, s + 2 * i), (i, s + 2 * i + 1), (s + 2 * i, s + 2 * i + 1))]
+    F = tri + [(i + 1, s + 2 * i + 1) for i in range(s - 1)] + cycle(list(range(3 * s, n))) + [(a, b) for a in range(s) for b in Y]
+    first = set(tri) | set(cycle(list(range(3 * s, n))))
+    assert solve(n, F, 2) == n and all(solve(n, [x for x in F if x != e], 2) < n for e in first)
+    print("the first layer is unique")
+    for s in (10, 20, 40, 80, 160):
+        E = [(i, j) for i in range(s) for j in range(s)] + [(i, s + i) for i in range(1, s)]
+        kept, left = 0, list(E)
+        for _ in range(3):  # bipartite: the LP is integral
+            A = lil_matrix((2 * s, len(left)))
+            for k, (a, b) in enumerate(left):
+                A[a, k] = 1
+                if b < s:
+                    A[s + b, k] = 1
+            w = 1000 + rng.random(len(left))
+            r = milp(-w, constraints=LinearConstraint(A.tocsr(), -np.inf, 2), bounds=Bounds(0, 1))
+            used = {e for e, x in zip(left, r.x) if x > .5}
+            assert len(used) == 2 * s
+            kept += sum(b >= s for _, b in used)
+            left = [e for e in left if e not in used]
+        # uniform samples of the second layer: Metropolis moves on 2-matchings saturating every x
+        adj = [{i, (i + 1) % s} for i in range(s)]
+        load, ks = [2] * s, []
+        steps = 400 * s
+        for step in range(steps):
+            i = int(rng.integers(s))
+            old = sorted(adj[i])[int(rng.integers(2))]
+            new = int(rng.integers(s + 1))
+            if new == s:
+                new = s + i if i else old
+            if new not in adj[i] and (new >= s or load[new] < 2):
+                adj[i] = adj[i] - {old} | {new}
+                if old < s:
+                    load[old] -= 1
+                if new < s:
+                    load[new] += 1
+            if step > steps // 2:
+                ks.append(sum(s + i in adj[i] for i in range(s)))
+        print(f"s={s}: random weights, 3 layers keep {kept} of {s - 1} critical edges; a uniform layer keeps "
+              f"{np.mean(ks):.1f} on average (sqrt(2s)={np.sqrt(2 * s):.1f})", flush=True)
+
+
 if __name__ == "__main__":
-    {"fair": fair, "layers": layers}[sys.argv[1]]()
+    {"fair": fair, "layers": layers, "random": random_layers}[sys.argv[1]]()

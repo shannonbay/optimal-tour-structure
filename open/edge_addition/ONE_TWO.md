@@ -52,9 +52,9 @@ Take S = X and T = Y, and let H be a subgraph. Some r has |H ∩ M_r| ≤ |H|/k.
 
 **What this does and does not show.** It rules out this route: any sparsifier that treats the free set T' as arbitrary needs a superlinear number of edges. It does not rule out sparse graphs containing a near-optimal tour. There, the T-edges are part of the input (and all kept), so the algorithm may use them to tell which sets T' can occur. A barrier for the real question would have to hide the right T' computationally, for example by composing many hard instances, as in the exact case of `GOOD_START.md`. In the other direction, the same paper shows that a forest is enough for a factor 3/4 in a related one-sided problem (its Theorem 5.1).
 
-## 5. Four more candidates (issue #31)
+## 5. Five more candidates (issue #31)
 
-A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges of the largest linear forest, when F is (nearly) Hamiltonian. Three of the following lose more. All losses are up to O(1).
+A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges of the largest linear forest, when F is (nearly) Hamiltonian. All of the following but the last lose more. All losses are up to O(1).
 
 **Layers.** Let M_1 be a maximum 2-matching of F, M_2 one of F − M_1, and so on, and F' = M_1 ∪ … ∪ M_c.
 
@@ -67,13 +67,19 @@ A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges
 
 Exact computation agrees: for s = 6, 8, 10 (c = 2, 3 further layers, each verified to be maximum), ℓ drops from 29, 39, 49 to 24, 32, 40. Requiring triangle-free 2-matchings does not save it: with blocks of 4 vertices (x_i and a path of 3) the loss is about N/6. Computed: from 35, 47 to 30, 40.
 
+**Layers with ties broken at random** also lose about N/5. Remove the critical edge t_s' x_1 from the triangle example, so ℓ(F) ≥ 5s − 3. Then M_1 is *forced*: M_1 must use all N edges it can. Every z_j and every t_i has degree 2, so their edges are used and the y_j are full. t_s' has degree 2 now, so x_s t_s' is used, x_s is full, t_{s−1}' x_s is not used, and so on back to x_1. So there are no ties at M_1 to break well.
+
+Let M_2 be uniform among the maximum 2-matchings of the rest. They saturate every x_i, using the y_j (complete) or the critical edge at x_i. Let N_k be the number of those with k critical edges. From one with k, replace a critical edge at x_i by an edge to a y_j that is not full and not joined to x_i. There are k free places at the y_j, so at least k/2 − 1 choices. Each result arises in at most 2s ways (choose x_i and the edge to undo). So k(k/2 − 1)·N_k ≤ 2s·N_{k−1}, which gives N_k ≤ N_{k−1}/2 for k ≥ 4√s, and E[k] ≤ 4√s + O(1). Later layers are the same up to replacing k/2 − 1 by k/2 − 1 − 2c. So c layers keep O(c√s + c²) critical edges on average, and each raises ℓ(F') by at most 1: the loss is N/5 − O(√N) for fixed c.
+
+`layers.py random` confirms that M_1 is unique for s = 6 (integer programming). For s = 10, 20, 40, 80, 160, a Markov chain sample of a uniform second layer keeps 3.4, 5.1, 6.9, 12.0, 17.3 critical edges on average, close to √(2s). Taking maximum 2-matchings of largest random weight, three layers keep 6, 13, 17, 17, 23 of 9, 19, 39, 79, 159.
+
 **Layers and all edges at low-degree vertices.** Repeatedly removing vertices of degree at most D and keeping all their edges costs at most DN edges. In the example that would keep the critical edges, since t_i' has degree 3. Adding D + 1 vertices W that are joined to all t_i, t_i', z_j, and carry a cycle of their own, hides them: W has O(1) vertices, so it changes ℓ by O(1), M_1 can contain the cycle on W, and later layers can saturate W by edges to the z_j. So this also loses about N/5 for fixed D and c.
 
 **Evenly spread subgraph alone.** Choose F' of maximum degree d on one side and as even as possible on the other. Take vertex sets S_1, S_2, T_1, T_2, T_3 of sizes s, s, s, 2s, s, with S_1–T_2 and S_2–T_1 complete, a critical cycle alternating between S_1 and T_1, a path alternating between S_2 and T_3, and a cycle on T_2. Spreading the d edges of each vertex of S_1 ∪ S_2 evenly keeps no critical edge, and T_1 can only be reached through S_2, which T_3 needs. The loss is about s = N/6. Computed with a minimum-cost flow (ties broken against the critical edges) for s = 6, 8, 10 and d = 6: ℓ drops from 35, 47, 59 to 29, 39, 49.
 
 **Evenly spread subgraph and layers together** is *not* refuted. The natural combination of the two examples (triangles, with S_2 and T_3 as decoys for T_1) has a loss of about 0.115N < N/7 at its best sizes (an estimate, not computed). Nothing is proved about this candidate.
 
-`layers.py` runs the computations. The counterexamples break ties adversarially, so a rule that breaks them well (for example at random) is not excluded by them. For the triangle-free variant and the evenly spread subgraph the loss is computed and argued, not proved.
+`layers.py` runs the computations. Apart from the random-tie example, the counterexamples break ties adversarially. For the triangle-free variant and the evenly spread subgraph the loss is computed and argued, not proved.
 
 ## Open
 
