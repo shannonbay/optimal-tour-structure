@@ -1,6 +1,6 @@
 # The cube of a sparse graph contains a good tour (issue #34)
 
-**Status.** The theorem and the first sentence of corollary 2 are machine-checked (`cube_tour` and `cube_spanner` in `lean/TourSuperclass/Cube.lean`, standard axioms only), except for the running time. They hold for walks in S and any metric on its vertices. Not refereed. Corollary 2 also uses a published spanner theorem, of which only the statement was seen (abstract, and a later paper that quotes it). Checks: `cube_theorem.py` runs the proof literally; `powers.py` has brute-force checks. Not a novelty claim: that the cube of a connected graph is Hamiltonian is Sekanina's theorem. Short searches did not find the version with lengths, but the work after Sekanina, Rao–Smith and the doubling TSP papers were not read.
+**Status.** The theorem and the first sentence of corollary 2 are machine-checked (`cube_tour` and `cube_spanner` in `lean/TourSuperclass/Cube.lean`, standard axioms only), except for the running time. They hold for walks in S and any metric on its vertices. Not refereed. Corollary 2 also uses a published spanner theorem, of which only the statement was seen (abstract, and a later paper that quotes it). Checks: `cube_theorem.py` runs the proof literally; `powers.py` has brute-force checks. Prior art is discussed below; no source found states the theorem, but the closest ones come near.
 
 A spanner alone is not enough. For points on a line the path is an exact spanner, and it contains no tour. S³ joins vertices at most 3 edges apart in S.
 
@@ -37,9 +37,24 @@ The cube contains the good tour; finding it is a separate problem. The theorem t
 
 - `cube_theorem.py`: 2,833 random walks in trees, sparse, complete and scale-free graphs. The claims of the proof are asserted, and the result is checked with networkx distances.
 - `powers.py cube`, `exact`: brute force, done before the proof was found and independent of it. An optimal tour was always in the cube (689 weighted graphs whose cube is not complete, N ≤ 12; and 600 random ones with N ≤ 10).
-- `powers.py walk`, `euclid`: an earlier, weaker theorem with power 3D − 2, by Hall's theorem on blocks of D positions of the circuit.
+- `powers.py walk`, `euclid`: an earlier, weaker theorem with power 3D − 2, by Hall's theorem on blocks of D positions of the circuit. An–Kleinberg–Shmoys have 2D − 1 by the same method.
 
 The Lean proof differs in details: the forests come from Hall's theorem (a set with more edges than vertices contains a nonempty even set, by counting parities), and the circuit is a longest closed trail built from orbits of a permutation.
+
+## Prior art (searched 1 December 2026)
+
+"Read" means that the relevant passage was read; the rest is from abstracts or other papers' descriptions. No source found states the theorem. That is not proof of novelty: the search was by keyword, and the papers marked unread could contain it.
+
+| Source | What it has | How it compares |
+|---|---|---|
+| Sekanina; Karaganis | The cube of a connected graph is Hamiltonian (-connected) | No lengths. Unread |
+| Andreae–Bandelt 1995 (unread), described in [de Berg et al.](https://arxiv.org/abs/1001.0236) (Section 2 read) | For a *tree*, the cube has a Hamiltonian cycle that uses every edge exactly twice | The case where the walk is a doubled tree |
+| [An–Kleinberg–Shmoys](https://arxiv.org/abs/2012.14233), Lemmas 2 and 3 (read) | A circuit visiting each vertex at least once and at most k times gives a Hamiltonian cycle of G^(2k−1), by Hall's theorem on blocks of k positions | **Our earlier 3D − 2 theorem is a weaker form of this**: same proof, and 2D − 1 is better. For k = 2 it gives the cube. It does not say how to bound visits by 2 without adding weight |
+| [Mömke 2015](https://arxiv.org/abs/1412.6755), Claims 3.5, 3.7 (read through a reader agent) | A spanning Eulerian graph of *maximum degree 4* becomes a Hamiltonian cycle whose edges replace paths of at most 3 edges | Same conclusion with a degree hypothesis, and with a finer use of the edges. The degree bound comes from a relaxation, not from a given walk |
+| Path-matching Christofides: Böckenhauer et al. 2002 (unread), [Krug 2013](https://www.numdam.org/item/ITA_2013__47_3_293_0/) (algorithm and statements read, proofs not given there) | An Eulerian graph made of a spanning tree and an acyclic path matching becomes a Hamiltonian cycle, at cost β²·c under the β-relaxed triangle inequality | **Closest.** After thinning, our walk is exactly a tree plus an acyclic edge-disjoint path matching. The factor β² suggests tour edges replacing at most 4 edges, so thinning plus this method probably gives power 4. Power 3 is not stated |
+| Rao–Smith 1998 (unread) | Near-optimal tours may be restricted to a light spanner (as closed walks) | The spanner idea behind corollary 2 |
+
+**What seems to be new** is the sharp power 3 for every connected graph, with no loss in length and no degree condition, and so corollary 1. The ingredients (thinning, Hall blocks, tree plus path matching, bounded skipping) are known or close to known. Anyone presenting this should cite the papers above and first read Böckenhauer et al. 2002, Andreae–Bandelt 1995 and Andreae 2001.
 
 ## Failed attempt
 
@@ -48,4 +63,4 @@ Induction on an Eulerian multigraph M: take a cycle C through a given edge and t
 ## Open
 
 - Planar metrics: sparse (1+ε)-spanners can have unbounded degree, so the cube can be dense (a star's cube is complete). Fewer edges may do, since only particular pairs are used.
-- Read Rao–Smith, the doubling TSP literature and the work after Sekanina for prior art.
+- Read Böckenhauer et al. 2002, Andreae–Bandelt 1995, Andreae 2001 and Rao–Smith.
