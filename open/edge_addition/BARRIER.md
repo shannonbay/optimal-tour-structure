@@ -12,7 +12,12 @@ It does **not** settle whether 8/7 can be beaten (#31): δ₀ is a small constan
 - `interface_sound` and `interface_complete` (the interface lemma, with the better constant 2D in place of 2D + 1);
 - `selector_search` (the selector lemma, without running times: fewer than k prefixes are kept at every stage, and the search finds a solution exactly when there is one).
 
-Not formalized: the PCP and Ruzsa–Szemerédi ingredients, the constraint-system steps, and section 4, which combines everything.
+The combination in section 4 is machine-checked too, in `lean/TourSuperclass/Combine.lean`, with the published ingredients as hypotheses: `RS` (a graph containing k disjoint induced matchings) and `IsEnc` (an encoding of the formulas by constraints with outputs, with a gap).
+- `combine_sound`: a linear forest with small excess contains all but 6(2x + e) edge ends of the copies of M_r for some satisfiable φ_r, where x is the excess and e the number of wrong outputs.
+- `barrier_constants`: the order of the constants. δ depends only on ρ, A, D, ζ, then K also on C.
+- `selector_of_sparse`: composing an encoder with any algorithm that returns at most CN edges containing a linear forest of excess at most δN, whenever one without excess exists, gives an explicit function that returns at most K of the k formulas, including a satisfiable one if there is any.
+
+Not formalized: the two published ingredients, the constraint-system steps that build the encoding from them (constant-size CNFs, expander clouds, the weight w), running times, and the translation between tours and linear forests (a factor in δ₀, section 4).
 
 The published ingredients are:
 1. *Ruzsa–Szemerédi graphs*: Goel, Kapralov and Khanna, Lemma 7.1. The statement was read; its proof is deferred to their full version and was not read.
