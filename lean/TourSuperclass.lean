@@ -27,3 +27,4 @@ import TourSuperclass.Added
 import TourSuperclass.Universal
 import TourSuperclass.Bonds
 import TourSuperclass.Half
+import TourSuperclass.TypeOne
