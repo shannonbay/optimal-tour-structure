@@ -8,7 +8,7 @@ Issue #34. Let S be a connected graph on N ≥ 4 vertices. A weighting gives eve
 - `k2_tight`: for a factor c < 3/2 (so also for optimal tours), n(n−2) ≤ 2·(number of pairs) for K₂,ₙ, which is bound (a), (b) below;
 - `k2_factor`: for an integer c with c + 3 ≤ n, n² ≤ 2(c+1)·(number of pairs) + (c+1)n, which is bound (c).
 
-In `lean/TourSuperclass/Bonds.lean`, also with standard axioms only: `bond_lower` and `bond_upper` (k(C)/2 ≤ f(C) ≤ k(C)), `cross_K2` and `cross_XL` (with a covering model of K₂,ₜ or X_m, every tour crosses some bond at least t − 1 or m times), and `no_good_tour_K2`, `no_good_tour_XL` (so for some weighting it has length at least t − 1 or m, while some tour has length at most 2). That the minors must be bounded is therefore machine-checked; that this suffices is on paper and uses Ding's theorem.
+In `lean/TourSuperclass/Bonds.lean`, also with standard axioms only: `bond_lower` and, in `lean/TourSuperclass/Half.lean`, `bond_half` (together f(C) = k(C)/2; the claim is `dom_closed_walk`), `cross_K2` and `cross_XL` (with a covering model of K₂,ₜ or X_m, every tour crosses some bond at least t − 1 or m times), and `no_good_tour_K2`, `no_good_tour_XL` (so for some weighting it has length at least t − 1 or m, while some tour has length at most 2). That the minors must be bounded is therefore machine-checked; that this suffices is on paper and uses Ding's theorem.
 
 In Lean a weighting is a pseudometric whose distances are lengths of walks in S (`GraphMetric`), so distances may be 0; continuity, which passes to positive weights, is on paper. Also on paper only: that outerplanar graphs satisfy the inequalities, and that a connected graph that is not outerplanar has such a model.
  The direction "outerplanar ⇒ one tour" is close to known: Kalmanson (1975) showed that his inequalities make the cyclic order optimal, and Deineko, Rudolf and Woeginger that a master tour exists exactly for Kalmanson matrices (both from abstracts and later papers). Recent preprints connect Kalmanson metrics with outer faces ([arXiv:2607.02883](https://arxiv.org/abs/2607.02883), [arXiv:2606.25827](https://arxiv.org/abs/2606.25827), seen in search extracts only). Short searches did not find the characterization. Checks: `universal.py`.
@@ -84,11 +84,23 @@ So cut vertices are one obstacle: at a shared vertex, what each side may need mu
 
 Let C be a cyclic order of the vertices of a connected graph S. A *bond* is a cut (A, B) with A and B both connected in S. Let k(C) be the largest number of steps of C across a bond, k(S) its minimum over C, and t(S) the largest t such that S has a K₂,ₜ minor. Let f(C) be the supremum, over weightings, of the length of C divided by the optimum.
 
-**Theorem.** k(C)/2 ≤ f(C) ≤ k(C), and k(S) ≥ 2⌊t(S)/2⌋.
+**Theorem.** f(C) = k(C)/2, and k(S) ≥ 2⌊t(S)/2⌋.
 
 *Proof.* Lower bound: give weight 1 to the edges of a bond that C crosses k(C) times, and 0 to the others. Distances are 1 across and 0 inside, so the optimum is 2, and C weighs k(C). (Zero weights by continuity.)
 
-Upper bound: let R be a minimum-weight spanning tree of S. Replacing the steps of an optimal tour by walks in S gives a connected spanning subgraph, so w(R) ≤ opt. Removing an edge e of R leaves two parts that are connected in S, a bond. So C crosses it at most k(C) times. The length of C is at most that in the tree R, which is the sum over e of w(e) times the number of steps across e's bond, so at most k(C)·w(R).
+Upper bound: replacing the steps of an optimal tour by walks in S gives a closed walk W of weight opt through all vertices.
+
+*Claim.* There are bonds A with masses λ_A ≥ 0 of total at most w(W)/2, such that d(x, y) ≤ Σ λ_A over the bonds that separate x and y, for all x, y.
+
+Then the length of C is at most Σ λ_A·(steps of C across A) ≤ k(C)·w(W)/2.
+
+*Proof of the claim.* Build W from *ears*. Start with one vertex and no bonds. Let X be the set of vertices so far. An ear is a path p = v₀, v₁, …, v_r, v_{r+1} = q in S with p, q ∈ X (possibly p = q) and new, different vertices in between. Let s_i be the length from p to v_i, and L the whole length.
+- Extend each bond on X: v_i goes to the side of p if s_i ≤ L/2, and to the side of q otherwise. Both sides stay connected.
+- Add the intervals of inner vertices cut out by two antipodal points of the circle of length L, with total mass L/2. Both sides are connected, the outer one through X.
+
+The intervals separate v_i and v_j by min(|s_i − s_j|, L − |s_i − s_j|), and v_i from X by min(s_i, L − s_i), which is the length to its nearer end. If x ∈ X and e is the end nearer to v_i, then v_i and x are separated by at least d(v_i, e) + d(e, x). For v_i and v_j with the same nearer end, the two points are in the same half, and |s_i − s_j| ≤ L/2 suffices. With different ones, either |s_i − s_j| suffices, or L − |s_i − s_j| is the sum of the lengths to the nearer ends p and q, and the old bonds add d(p, q). So the claim continues to hold, with L/2 added to the mass.
+
+Every closed walk is made of ears of the same total length: cut the walk at inner visits to X, and if an inner vertex repeats, take the loop between its visits out and add it afterwards. ∎ (claim)
 
 Minor: as S is connected, the branch sets of a K₂,ₜ minor can be chosen to cover S. Let U and W be the two large ones. Choose one vertex in each of the t others and number those sets in the order of C. Let A be U with the odd sets, and B be W with the even ones. This is a bond. The t chosen vertices alternate (except perhaps at the ends, if t is odd), so C crosses it at least 2⌊t/2⌋ times. ∎
 
@@ -96,7 +108,7 @@ So a graph with a large K₂,ₜ minor has no single tour that is good for all w
 
 An earlier version conjectured that k(S) is bounded by a function of t(S). In all 992 connected graphs with 4 to 7 vertices k ≤ 2⌊t/2⌋ + 2, but **the conjecture is false**; see the next section.
 
-**Conjecture B.** f(C) = k(C)/2. It holds for k = 2 (outerplanar graphs), and in all samples (`bonds.py factor`). The proof above loses a factor 2 because it uses a spanning tree; an optimal closed walk would be the natural replacement.
+An earlier version had only f(C) ≤ k(C), from a spanning tree, and conjectured f(C) = k(C)/2. The claim holds for every closed walk, so for every 2-edge-connected graph, and needs no parity.
 
 For two wheels with a common hub, k ≤ 4 in the order rim, hub, other rim: one side of a bond avoids the hub, so it is an arc of one rim. So constant factors behave differently from optimal tours, which need b²/4 pairs there.
 
@@ -169,9 +181,10 @@ Pairs three steps apart were hardly ever needed (only in the spider), although t
 
 - `one_tour.py`: every step of (i) to (iv), with the intermediate claims asserted. Blocks: 400 graphs, 6,955 bonds. 2-sums: 500 with up to three parts and arbitrary orders, 23,311 bonds. Type-I: 700 random graphs with N ≤ 12 (46,623 bonds, with the X_{|F|+1} model built and checked), 41,244 other partitions, and the zigzag bonds of crossed ladders with 3 to 8 columns. Strips and fans: 500 glued to small graphs, 50,604 bonds. Ding's theorem itself is not tested.
 
+- `half.py`, before the proof was found and independent of it: the least load of routing C in W, exactly by LP, for 57,756 pairs of an even multigraph with at most 9 vertices and an order C, never above k/2; and the least total mass of dominating bonds for 128,425 weighted even graphs, never above w/2.
+
 ## Open
 
-- Conjecture B above. (#42)
 - A good bound for k(S) in terms of t and m; the proof is far from the data.
 - Crossed ladders have maximum degree 4, so O(N) pairs contain an optimal tour for all weightings, although no single tour is good. What is the dividing line for O(N) pairs and a constant factor? (#37)
 - Which S need only O(N) pairs? Bounded degree suffices. K₂,ₙ does not, nor do two wheels with a common hub, which have no K₂,₄ minor. Excluding K₂,ₜ is left as a question for constant factors only. (#37)
