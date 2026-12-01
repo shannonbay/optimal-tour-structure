@@ -18,3 +18,5 @@ import TourSuperclass.Forest
 import TourSuperclass.ForestTour
 import TourSuperclass.OneEdge
 import TourSuperclass.GoodStart
+import TourSuperclass.Linking
+import TourSuperclass.Reduction

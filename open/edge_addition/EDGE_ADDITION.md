@@ -7,7 +7,7 @@ Issue #28. Fix a metric on N ≥ 4 points. G is a Hamiltonian graph on the point
 2. *No constant bounds r(N).* ⌊(N+1)/3⌋ ≤ r(N) ≤ ⌊N/2⌋ for N ≥ 5.
 3. *Exact values.* r(N) = 2, 2, 2, 3, 3, 4, 4, 4 for N = 4, …, 11 (exhaustive, integer arithmetic).
 
-Result 2 is machine-checked, with standard axioms only: `one_edge_lower` and `one_edge_upper` in `lean/TourSuperclass/OneEdge.lean`. The lower bound is stated for every η > 0 (ratio at least ⌊(N+1)/3⌋ − η). Lean does not prove that G has exactly one tour, only that every tour of G uses the chords and the two crossing path edges, which is enough. Result 1 is on paper only, not refereed. No literature search has been done on this ratio.
+Result 2 is machine-checked, with standard axioms only: `one_edge_lower` and `one_edge_upper` in `lean/TourSuperclass/OneEdge.lean`. The lower bound is stated for every η > 0 (ratio at least ⌊(N+1)/3⌋ − η). Lean does not prove that G has exactly one tour, only that every tour of G uses the chords and the two crossing path edges, which is enough. Of result 1, `one_edge_reduction` in `Reduction.lean` is machine-checked: if adding e to H shortens the best tour by a factor K, then so does adding e to (T − e) ∪ C, for the shorter-arc distances along T. That these distances are a mixture of arc cuts, and the resulting LP, are on paper only. No literature search has been done on this ratio.
 
 ## 1. Reduction
 
@@ -59,6 +59,8 @@ So neither bound is exact for all N. Hill climbing with a single cut (throwaway 
 ## What this means for adding edges one at a time
 
 No constant bounds the loss in a single step, so a sequence from a sparse start cannot be controlled by multiplying constant step bounds. The total loss is still at most ρ(G_0), however many edges follow. The bound 2 does hold, and is exact, when e is the only missing edge.
+
+`exact_steps` in `Reduction.lean` is the machine-checked core of the argument in #29: an exact rule for one step, used N(N−3)/2 times starting from any Hamiltonian cycle, finds an optimal tour of K_N. Running time is not modelled in Lean.
 
 ## Open
 

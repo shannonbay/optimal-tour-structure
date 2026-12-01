@@ -6,7 +6,7 @@ Issue #30, continuing `GOOD_START.md`. Distances are 1 on the edges of a graph F
 
 It is **open here**. What follows reduces it to sparsifying F, settles two kinds of F, rules out two natural constructions, and shows that the natural robust strengthening is false. The benchmark is 8/7, the best known approximation ratio (Berman and Karpinski, seen in a search extract), which gives a graph with N edges containing an 8/7 tour. An approximation better than 535/534 is NP-hard (same source), but a sparse graph need not reveal its best tour.
 
-Everything here is on paper, not refereed or formalized.
+The linking lemma is machine-checked (`linking` and `linking_sparse` in `lean/TourSuperclass/Linking.lean`, standard axioms only). The rest is on paper, not refereed or formalized.
 
 ## 1. The length-2 edges cost nothing essential
 
@@ -15,6 +15,8 @@ Everything here is on paper, not refereed or formalized.
 *Proof.* Cut the vertices into M = ⌊N/b⌋ blocks of size between b and 2b. Z joins all pairs inside a block and between consecutive blocks. *Reserve* 6 vertices in each block, and delete the at most 12M edges of L at them. This is L_0. Its paths, other than the reserved vertices, are *pieces* (a piece may be one vertex).
 
 Form a multigraph on the blocks with an edge for every piece, joining the blocks of its two ends (a loop if they agree). Add two copies of each edge between consecutive blocks, which makes it connected, and a third copy where needed to make all degrees even (the block graph is a path, so a suitable set of third copies exists). Take an Euler circuit. Follow it: at a piece, traverse the piece; on arriving in a block by a chain edge, visit one of its reserved vertices. A block gets at most 6 such arrivals. Put its unused reserved vertices in on the last visit to the block. Consecutive pieces end and begin in the same block, or a chain edge moves to the next block, so all joining edges are in Z. ∎
+
+*The proof checked in Lean is simpler and gives a better constant.* Reserve 2 vertices per block instead of 6, and avoid Euler circuits. Process the blocks from the first to the last. In the current block, join pieces that end there until at most one is left. Lead its ends that lie in this block to the reserved vertices of the next block, so that no piece ends in this block any more. In the last block all pieces end in the same block, so join them into one and close it. If there were p paths covering all vertices, at most p + 4M edges of the tour are not path edges. So 12N/b can be replaced by 4N/b, and b ≥ 2 is enough.
 
 **Corollary.** Let F' ⊆ F have ℓ(F') ≥ ℓ(F) − δN. With b = ⌈12/δ⌉ ≥ 6, F' ∪ Z contains a tour of length at most 2N − ℓ(F) + 2δN ≤ (1+2δ)·opt + O(1). Conversely, let a graph G contain a tour of length at most (1+δ)·opt, and let F' = F ∩ G. Then ℓ(F') ≥ ℓ(F) − 2δN − O(1).
 

@@ -154,6 +154,7 @@ lemma mem_carcs_iff {t : List V} (p : V × V) : p ∈ carcs t ↔
 /-- Edge set of a cyclic list. -/
 def edgeSet (L : List (V × V)) : Finset (Sym2 V) := (L.map fun p => s(p.1, p.2)).toFinset
 
+omit [PseudoMetricSpace V] in
 lemma tour_of_list {t : List V} (hn : t.Nodup) (hV : ∀ x, x ∈ t) (h3 : 3 ≤ t.length) :
     IsTour (edgeSet (carcs t)) := by
   have := tour_of_fin h3 (hn.getEquivOfForallMemList t hV)
