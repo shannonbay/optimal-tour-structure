@@ -2,7 +2,14 @@
 
 Issue #34. Let S be a connected graph on N ≥ 4 vertices. A weighting gives every edge a positive weight, and the distances are those of shortest paths in S. U(S) is the least number of pairs that contain an optimal tour for *every* weighting. By the cube theorem (`SPECIAL_METRICS.md`), U(S) is at most the number of edges of S³.
 
-**Status.** Proved on paper, not refereed or formalized. The direction "outerplanar ⇒ one tour" is close to known: Kalmanson (1975) showed that his inequalities make the cyclic order optimal, and Deineko, Rudolf and Woeginger that a master tour exists exactly for Kalmanson matrices (both from abstracts and later papers). Recent preprints connect Kalmanson metrics with outer faces ([arXiv:2607.02883](https://arxiv.org/abs/2607.02883), [arXiv:2606.25827](https://arxiv.org/abs/2606.25827), seen in search extracts only). Short searches did not find the characterization. Checks: `universal.py`.
+**Status.** Not refereed. Machine-checked in `lean/TourSuperclass/Universal.lean`, with standard axioms only:
+- `kalmanson`: the four-point inequalities make the cyclic order an optimal tour (any pseudometric);
+- `no_tour_K4`, `no_tour_K23`: if S has a model of K₄ or K₂,₃ that covers all vertices, no tour is optimal for all weightings;
+- `k2_tight`: for a factor c < 3/2 (so also for optimal tours), n(n−2) ≤ 2·(number of pairs) for K₂,ₙ, which is bound (a), (b) below;
+- `k2_factor`: for an integer c with c + 3 ≤ n, n² ≤ 2(c+1)·(number of pairs) + (c+1)n, which is bound (c).
+
+In Lean a weighting is a pseudometric whose distances are lengths of walks in S (`GraphMetric`), so distances may be 0; continuity, which passes to positive weights, is on paper. Also on paper only: that outerplanar graphs satisfy the inequalities, and that a connected graph that is not outerplanar has such a model.
+ The direction "outerplanar ⇒ one tour" is close to known: Kalmanson (1975) showed that his inequalities make the cyclic order optimal, and Deineko, Rudolf and Woeginger that a master tour exists exactly for Kalmanson matrices (both from abstracts and later papers). Recent preprints connect Kalmanson metrics with outer faces ([arXiv:2607.02883](https://arxiv.org/abs/2607.02883), [arXiv:2606.25827](https://arxiv.org/abs/2606.25827), seen in search extracts only). Short searches did not find the characterization. Checks: `universal.py`.
 
 ## Theorem
 
@@ -14,11 +21,15 @@ d(a,c) + d(b,d) ≥ max( d(a,b) + d(c,d), d(a,d) + d(b,c) ).
 
 Draw the vertices on a convex polygon in this order. If a tour has two crossing edges ac and bd, replace them by ab and cd, or by ad and bc; one of the two gives a tour. It is no heavier by the inequality, and shorter in the polygon's Euclidean length. So this ends, at a tour without crossings, which is the boundary cycle. So the boundary cycle is no heavier than any tour. ∎
 
+The Lean proof of the second half needs no drawing. Remove the last vertex l from a tour, with neighbours p and q there. By the two inequalities, d(p,l) + d(l,q) − d(p,q) is least for p and q the previous vertex and the first one, so induction gives the bound.
+
 *One tour ⇒ outerplanar.* Suppose S is connected and not outerplanar. Then it has a minor K₄ or K₂,₃, and as S is connected the branch sets can be chosen to cover all vertices. Suppose a tour is optimal for all positive weightings. By continuity it is optimal for non-negative ones. Give weight 0 to a spanning tree of each branch set, a large weight to all edges that are not used, and weights to the edges of the minor. The optimum is that of the minor, since points at distance 0 cost nothing. Shortcut the tour to one representative of each branch set. The cyclic order that remains weighs at most the tour, so it is optimal for the minor, whatever the weights.
 
 A 4-cycle with unit weights on four points has only one optimal tour, the cycle itself (weight 4, the two others weigh 6).
 - **K₄.** It contains three different 4-cycles; make the other two edges heavy. The order of four points would have to be all three. Contradiction.
 - **K₂,₃**, with sides {u, v} and {a, b, c}. Let cu have weight 0 and cv be heavy. The rest is the 4-cycle u, a, v, b, so in the order u and v separate a from b. Likewise a from c, and b from c. But u and v leave only two arcs for three points. Contradiction. ∎
+
+The Lean proof treats both minors at once. Add the three 4-cycle metrics. An optimal tour for all three weighs at most 12 in the sum. But it enters and leaves every branch set, and the summed distance between sets k and l is at least y_k + y_l, with y = 2 everywhere for K₄, and y = 0 at u and 2 elsewhere for K₂,₃. So it weighs at least 2·Σy = 16.
 
 ## What it means for adding edges
 
