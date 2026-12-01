@@ -78,6 +78,32 @@ A single wheel seems to need only rim and spokes, 2(N−1) pairs: the rim vertic
 
 So cut vertices are one obstacle: at a shared vertex, what each side may need multiplies. Edges between the rims do not remove it, if they are heavy: the proof is the same. `wheels` has examples with one and with three such edges.
 
+## One tour within a constant factor
+
+Let C be a cyclic order of the vertices of a connected graph S. A *bond* is a cut (A, B) with A and B both connected in S. Let k(C) be the largest number of steps of C across a bond, k(S) its minimum over C, and t(S) the largest t such that S has a K₂,ₜ minor. Let f(C) be the supremum, over weightings, of the length of C divided by the optimum.
+
+**Theorem.** k(C)/2 ≤ f(C) ≤ k(C), and k(S) ≥ 2⌊t(S)/2⌋.
+
+*Proof.* Lower bound: give weight 1 to the edges of a bond that C crosses k(C) times, and 0 to the others. Distances are 1 across and 0 inside, so the optimum is 2, and C weighs k(C). (Zero weights by continuity.)
+
+Upper bound: let R be a minimum-weight spanning tree of S. Replacing the steps of an optimal tour by walks in S gives a connected spanning subgraph, so w(R) ≤ opt. Removing an edge e of R leaves two parts that are connected in S, a bond. So C crosses it at most k(C) times. The length of C is at most that in the tree R, which is the sum over e of w(e) times the number of steps across e's bond, so at most k(C)·w(R).
+
+Minor: as S is connected, the branch sets of a K₂,ₜ minor can be chosen to cover S. Let U and W be the two large ones. Choose one vertex in each of the t others and number those sets in the order of C. Let A be U with the odd sets, and B be W with the even ones. This is a bond. The t chosen vertices alternate (except perhaps at the ends, if t is odd), so C crosses it at least 2⌊t/2⌋ times. ∎
+
+So a graph with a large K₂,ₜ minor has no single tour that is good for all weightings: the factor is at least ⌊t/2⌋. This generalizes one direction of the outerplanar theorem (k = 2 there).
+
+**Conjecture A.** k(S) is bounded by a function of t(S). Then a class of graphs has single tours (N pairs) within a constant factor for all weightings exactly when it has bounded K₂,ₜ minors. In all 992 connected graphs with 4 to 7 vertices, k ≤ 2⌊t/2⌋ + 2.
+
+**Conjecture B.** f(C) = k(C)/2. It holds for k = 2 (outerplanar graphs), and in all samples (`bonds.py factor`). The proof above loses a factor 2 because it uses a spanning tree; an optimal closed walk would be the natural replacement.
+
+Conjecture A holds for two wheels with a common hub (one rim, the hub, the other rim: a bond splits each rim into at most two arcs, so k ≤ 6, and local search found 4 for rims of 4 to 6). So constant factors behave differently from optimal tours, which need b²/4 pairs there.
+
+| (t, k) | (1,2) | (2,2) | (2,4) | (3,4) | (4,4) | (4,6) | (5,6) |
+|---|---|---|---|---|---|---|---|
+| graphs | 67 | 169 | 21 | 366 | 219 | 86 | 64 |
+
+*Attempts at A that failed.* (1) Order by a depth-first search. For the square of a path with the order 1, 2, 3, … the odd and even vertices form a bond crossed N times, though the graph is outerplanar. (2) It would suffice to find a spanning tree with few edges in every bond (then a depth-first traversal of the tree works). A breadth-first tree fails for the wheel, and a depth-first one for the square of a path. No rule that works for both was found. (3) Alternation along a shortest path between rails: a zigzag between two outer paths can be a shortest path and alternate, in an outerplanar graph. A structure theorem for graphs without K₂,ₜ minors (Ding; not read) may be the way.
+
 ## Which pairs are needed otherwise
 
 `universal.py` removes pairs of the cube greedily while 250 sampled weightings keep an optimal tour. This only estimates U(S), since other weightings may need more.
@@ -102,7 +128,10 @@ Pairs three steps apart were hardly ever needed (only in the spider), although t
 
 - `wheels`: rims of 3, 4 (with 0, 1 and 3 joining edges) and 5: the factor without the four pairs is above 1 for all i, j (for b = 5, i = 0 and one j only). The largest K₂,ₜ minor, by brute force for N ≤ 9, is t = 2 and 3 for b = 3 and 4, and 4 and 5 with one and three joining edges. The single wheel: 3,000 random weightings with N ≤ 9.
 
+- `bonds.py small`: t and k for all 992 connected graphs with 4 to 7 vertices, exact. `families`: upper bounds on k by local search for ladders (2), circular ladders (6), Möbius ladders, wheels, two wheels and squares of cycles (4), constant up to 13 or 14 vertices; for K₂,ₙ k = n at n = 4, 6, 8, 10; 3 × m grids 4, 4, 6. `factor`: 300 graphs, 120 weightings each. The worst ratio was exactly k/2.
+
 ## Open
 
+- Conjectures A and B above. (#42)
 - Which S need only O(N) pairs? Bounded degree suffices. K₂,ₙ does not, nor do two wheels with a common hub, which have no K₂,₄ minor. Excluding K₂,ₜ is left as a question for constant factors only. (#37)
 - Formalization (#38), prior art and review (#39).
