@@ -1,6 +1,7 @@
 """How few pairs contain an optimal tour for EVERY weighting of S? (Heuristic estimate.)
 
 Usage: python universal.py | python universal.py outerplanar | python universal.py converse
+       | python universal.py k2n
 For sampled weightings, pairs of S^3 are removed greedily while every sample keeps an optimal tour. The
 result is only good for the samples, so it is an estimate from below of what this greedy order needs.
 """
@@ -134,5 +135,56 @@ def converse():
     assert all(o == a for _, o, a in count)
 
 
+def k2n():
+    """K(2,n): for links a, b and leaf i at u, every optimal tour uses ai or bi; without both, 3/2."""
+    for n in (3, 4, 5, 6):
+        u, v, N = n, n + 1, n + 2
+        for exact in (True, False):
+            worst = 99
+            for i in range(n):
+                for a, b in itertools.combinations([x for x in range(n) if x != i], 2):
+                    S = nx.Graph()
+                    for x in range(n):
+                        wu, wv = (1, 1) if x in (a, b) else (1, 10) if x == i else (10, 1)
+                        if not exact:
+                            wu, wv = (1000, 1000) if x in (a, b) else (1, 10000) if x == i else (10000, 1)
+                        S.add_edge(x, u, w=wu)
+                        S.add_edge(x, v, w=wv)
+                    d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+                    W = [[d[p][q] for q in range(N)] for p in range(N)]
+                    opt = held_karp(W, [[True] * N] * N)
+                    ok = [[True] * N for _ in range(N)]
+                    for x in (a, b):
+                        ok[x][i] = ok[i][x] = False
+                    worst = min(worst, held_karp(W, ok) / opt)
+            print(f"K(2,{n}) {'weights 1, 10' if exact else 'nearly 0 leaves'}: without ai and bi the best tour is at least "
+                  f"{worst:.4f} times the optimum, for every a, b, i", flush=True)
+            assert worst > (1 if exact else 1.49)
+    # an independent set of s leaves forces a factor s - 1, for any set of pairs
+    rng, tested = random.Random(2), {}
+    for _ in range(300):
+        n = rng.randint(3, 7)
+        N, q = n + 2, rng.random()
+        ok = [[False] * N for _ in range(N)]
+        for a, b in itertools.combinations(range(N), 2):
+            if b >= n or rng.random() < q:
+                ok[a][b] = ok[b][a] = True
+        I = next(c for k in range(n, 0, -1) for c in itertools.combinations(range(n), k)
+                 if not any(ok[a][b] for a, b in itertools.combinations(c, 2)))
+        if len(I) == n:
+            continue
+        S = nx.Graph()
+        for x in range(n):
+            S.add_edge(x, n, w=0 if x in I else 1)
+            S.add_edge(x, n + 1, w=1 if x in I else 0)
+        d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+        W = [[d[p][r] for r in range(N)] for p in range(N)]
+        opt, best = held_karp(W, [[True] * N] * N), held_karp(W, ok)
+        assert opt == 2 and best >= 2 * len(I) - 2
+        if best < 1 << 50:
+            tested[len(I)] = tested.get(len(I), 0) + 1
+    print("random pair sets with a tour, by independence number s (factor at least s - 1 in all):", tested)
+
+
 if __name__ == "__main__":
-    {"outerplanar": outerplanar, "converse": converse}.get("".join(sys.argv[1:]), main)()
+    {"outerplanar": outerplanar, "converse": converse, "k2n": k2n}.get("".join(sys.argv[1:]), main)()

@@ -24,6 +24,33 @@ A 4-cycle with unit weights on four points has only one optimal tour, the cycle 
 
 Let S be a connected outerplanar graph with any weights, and let the metric be its shortest paths. The boundary tour is optimal among all N(N−1)/2 pairs. So once it is known, no added pair ever helps, in any order, and the tour does not depend on the weights. For every other graph S, each tour is beaten for some weights, and then adding pairs does help some graph that contains only that tour.
 
+## Planar graphs need almost all pairs
+
+Let S = K₂,ₙ with sides {u, v} and n ≥ 3 *leaves*, so N = n + 2. It is planar, has treewidth 2 and 2n edges.
+
+**Theorem.** (a) U(K₂,ₙ) ≥ n(n−1)/2 − ⌊n/2⌋.
+(b) A set of pairs that contains, for every weighting of K₂,ₙ, a tour within a factor c < 3/2 of the optimum also has at least n(n−1)/2 − ⌊n/2⌋ pairs.
+(c) Let c ≥ 1 be an integer. A set of pairs that contains, for every weighting, a tour within a factor c has at least n(n−c−1)/(2(c+1)) pairs.
+
+*Proof.* Weights may be 0, by continuity. (For (a), see the end.)
+
+(b) Let i, a, b be leaves such that neither ai nor bi is in the set. Give ua, va, ub, vb weight 1; ui weight 0 and vi weight 2; and for any other leaf j, vj weight 0 and uj weight 2. The points are then at the four places of a 4-cycle u, a, v, b with unit edges: i at u, the other leaves at v, and a and b alone. Every tour has even weight, and the optimum is 4. If a tour enters some place twice, at least 5 steps change place, so it weighs at least 6. So a tour of weight 4 visits the places in cyclic order, each in one go. Then i lies between a and b, in one go with u alone, so it is next to a or b. Without both pairs the weight is at least 6. So for a factor below 3/2 at least one of ai, bi is in the set, for all i, a, b: no leaf misses two others, so the missing pairs of leaves form a matching.
+
+(a) Take the same weights, small positive ones in place of 0. A missing ai and bi then costs a factor close to 3/2, so no optimal tour avoids both pairs.
+
+(c) Let I be an independent set of s ≤ n − 1 leaves in the set of pairs. Put I at u and the other leaves at v: weight 0 to that side and 1 to the other. The distance is 1 between the two sides and 0 inside, and the optimum is 2. Let P = I ∪ {u}. Inside P the only pairs are at u, so a tour has at most 2 edges inside P and crosses 2|P| − 2·2 = 2s − 2 times or more. So the factor is at least s − 1, and s ≤ c + 1. (If all n leaves are independent, apply this to n − 1 of them: then n − 2 ≤ c, so the bound claimed is below 1, and the set contains at least one pair.) Otherwise the leaves have independence number at most c + 1, and Turán's theorem gives at least n²/(2(c+1)) − n/2 pairs. ∎
+
+**So for all weightings, planar graphs of treewidth 2 are about as bad as arbitrary metrics.** There, a guarantee of c needs at least N(N−c)/(2c) pairs, and about N²/(2(c−1)) suffice (`GOOD_START.md`). In particular U(S) is not O(N) for planar S and not O(|E(S)|): |E(K₂,ₙ)| = 2n.
+
+| Class of S | Pairs needed for all weightings |
+|---|---|
+| Outerplanar | N, and only there |
+| Maximum degree D | at most N·D³, exact (cube theorem) |
+| Planar, treewidth 2 | Θ(N²) in the worst case, for every constant factor c |
+| Arbitrary | Θ(N²) |
+
+This is about sets chosen without looking at the weights. For one weighted planar graph, a PTAS is known (Klein; recalled, not read), and its tour has N edges.
+
 ## Which pairs are needed otherwise
 
 `universal.py` removes pairs of the cube greedily while 250 sampled weightings keep an optimal tour. This only estimates U(S), since other weightings may need more.
@@ -44,7 +71,9 @@ Pairs three steps apart were hardly ever needed (only in the spider), although t
 - `converse`: all 992 connected graphs with 4 to 7 vertices. A tour optimal for all weightings with weights 1 and 1000 (for N = 7 or more than 9 edges, 150 sampled ones) exists exactly when the graph is outerplanar. Enumeration of all tours, no use of the proof.
 - `outerplanar`: 400 random connected outerplanar graphs with N ≤ 10. The inequalities hold and the boundary order is optimal (Held–Karp).
 
+- `k2n`: K₂,ₙ for 3 ≤ n ≤ 6 and all i, a, b: without ai and bi the factor is at least 1.499 with near-zero weights. And (c) on random pair sets with n ≤ 7.
+
 ## Open
 
-- U(S) for planar S, or in terms of the treewidth. Is it O(N)?
-- Is U(S) = O(|E(S)|) in general?
+- Which S need only O(N) pairs? Bounded degree suffices and K₂,ₙ does not. (#37)
+- Formalization (#38), prior art and review (#39).
