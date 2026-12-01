@@ -1,6 +1,6 @@
 """Orders of the vertices that cross every bond of S few times (UNIVERSAL.md).
 
-Usage: python bonds.py small | families | factor
+Usage: python bonds.py small | families | factor | crossed | type1
 A bond is a cut with both sides connected. k(S) is the least, over cyclic orders, of the largest number of
 crossings of a bond. t(S) is the largest t such that S has a K(2, t) minor.
 """
@@ -153,5 +153,66 @@ def factor():
           "; samples above k/2:", len(over), over[:1])
 
 
+def crossed_ladder(m):
+    """X_m: columns {v_i, w_i}, all four edges between consecutive columns."""
+    S = nx.empty_graph(2 * m)
+    S.add_edges_from((2 * i + a, 2 * i + 2 + b) for i in range(m - 1) for a in (0, 1) for b in (0, 1))
+    return S
+
+
+def crossed():
+    rng = random.Random(4)
+    for m in (3, 4, 5, 6, 7, 8):
+        S = crossed_ladder(m)
+        B = {tuple(b) for b in bonds(S)}
+        picks = [tuple(x for c in ch for x in (c, 1 - c)) for ch in itertools.product((0, 1), repeat=m)]
+        assert all(b in B or tuple(1 - x for x in b) in B for b in picks)
+        for _ in range(200):       # every order is crossed at least N/2 times on average over the picks
+            o = rng.sample(range(2 * m), 2 * m)
+            P = np.array(picks)[:, o]
+            assert (P != np.roll(P, -1, axis=1)).sum(axis=1).mean() >= m
+        print(f"X_{m}: N = {2 * m}, t =", k2t(S) if m <= 4 else "-", "k <=", k_exact(S) if m <= 4 else k_search(S, rng, 15),
+              "(proved k >= m)", flush=True)
+
+
+def type1():
+    """Random type-I graphs: the number F of used quads is at least r + 1 - p - q."""
+    rng, tested, big = random.Random(6), 0, 0
+    while tested < 3000:
+        n = rng.randint(6, 14)
+        pos, chords, cross = range(n), [], {}
+
+        def crosses(e, f):
+            (a, b), (c, d) = e, f
+            return len({a, b, c, d}) == 4 and (a < c < b) != (a < d < b)
+
+        def adj(a, b):
+            return (a - b) % n in (1, n - 1)
+        for e in rng.sample([e for e in itertools.combinations(pos, 2) if not adj(*e)], n * (n - 3) // 2):
+            X = [f for f in chords if crosses(e, f)]
+            if len(X) > 1 or any(f in cross for f in X):
+                continue
+            if X:
+                (a, b), (c, d) = e, X[0]
+                if not (adj(a, c) and adj(b, d) or adj(a, d) and adj(b, c)):
+                    continue
+                cross[e], cross[X[0]] = X[0], e
+            chords.append(e)
+        S = nx.cycle_graph(n)
+        S.add_edges_from(chords)
+        side = [rng.randint(0, 1) for _ in pos] if rng.random() < .3 else [(i + (i >= n // 2)) % 2 for i in pos]
+        for _ in range(rng.randint(0, 3)):
+            side[rng.randrange(n)] ^= 1
+        if len(set(side)) < 2:
+            continue
+        p, q = (nx.number_connected_components(S.subgraph([v for v in pos if side[v] == c])) for c in (0, 1))
+        r = sum(side[i] != side[i - 1] for i in pos) // 2
+        F = [(e, f) for e, f in cross.items() if side[e[0]] == side[e[1]] == 0 and side[f[0]] == side[f[1]] == 1]
+        assert len(F) >= r + 1 - p - q, (S.edges, side)
+        tested += 1
+        big = max(big, len(F))
+    print("3000 partitions of random type-I graphs: |F| >= r + 1 - p - q; largest |F|:", big)
+
+
 if __name__ == "__main__":
-    {"small": small, "families": families, "factor": factor}[sys.argv[1]]()
+    {"small": small, "families": families, "factor": factor, "crossed": crossed, "type1": type1}[sys.argv[1]]()

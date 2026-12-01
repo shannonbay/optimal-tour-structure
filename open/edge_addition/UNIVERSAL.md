@@ -92,17 +92,52 @@ Minor: as S is connected, the branch sets of a K₂,ₜ minor can be chosen to c
 
 So a graph with a large K₂,ₜ minor has no single tour that is good for all weightings: the factor is at least ⌊t/2⌋. This generalizes one direction of the outerplanar theorem (k = 2 there).
 
-**Conjecture A.** k(S) is bounded by a function of t(S). Then a class of graphs has single tours (N pairs) within a constant factor for all weightings exactly when it has bounded K₂,ₜ minors. In all 992 connected graphs with 4 to 7 vertices, k ≤ 2⌊t/2⌋ + 2.
+An earlier version conjectured that k(S) is bounded by a function of t(S). In all 992 connected graphs with 4 to 7 vertices k ≤ 2⌊t/2⌋ + 2, but **the conjecture is false**; see the next section.
 
 **Conjecture B.** f(C) = k(C)/2. It holds for k = 2 (outerplanar graphs), and in all samples (`bonds.py factor`). The proof above loses a factor 2 because it uses a spanning tree; an optimal closed walk would be the natural replacement.
 
-Conjecture A holds for two wheels with a common hub (one rim, the hub, the other rim: a bond splits each rim into at most two arcs, so k ≤ 6, and local search found 4 for rims of 4 to 6). So constant factors behave differently from optimal tours, which need b²/4 pairs there.
+For two wheels with a common hub, k ≤ 4 in the order rim, hub, other rim: one side of a bond avoids the hub, so it is an arc of one rim. So constant factors behave differently from optimal tours, which need b²/4 pairs there.
 
 | (t, k) | (1,2) | (2,2) | (2,4) | (3,4) | (4,4) | (4,6) | (5,6) |
 |---|---|---|---|---|---|---|---|
 | graphs | 67 | 169 | 21 | 366 | 219 | 86 | 64 |
 
-*Attempts at A that failed.* (1) Order by a depth-first search. For the square of a path with the order 1, 2, 3, … the odd and even vertices form a bond crossed N times, though the graph is outerplanar. (2) It would suffice to find a spanning tree with few edges in every bond (then a depth-first traversal of the tree works). A breadth-first tree fails for the wheel, and a depth-first one for the square of a path. No rule that works for both was found. (3) Alternation along a shortest path between rails: a zigzag between two outer paths can be a shortest path and alternate, in an outerplanar graph. A structure theorem for graphs without K₂,ₜ minors (Ding; not read) may be the way.
+*Attempts at the false conjecture.* Depth-first orders, spanning trees with few edges in every bond (breadth-first fails for the wheel, depth-first for the square of a path), and alternation along a shortest path all failed. Now we know why.
+
+## Which graphs have one good tour
+
+Let X_m, the *crossed ladder*, have columns {v_i, w_i} for 1 ≤ i ≤ m and all four edges between consecutive columns.
+
+**X_m has no K₂,₅ minor, and k(X_m) ≥ m.** X_m is a spanning subgraph of a type-I graph of Ding (the cycle v₁ … v_m w_m … w₁ with the crossing chords), and those have no K₂,₅ minor ([arXiv:1702.01355](https://arxiv.org/abs/1702.01355), Lemma 6.1, read). Any choice of one vertex in each column is connected, and so is its complement, so it is a bond. For a random choice, two vertices in different columns are separated with probability 1/2, and two in one column always. So any order crosses some such bond at least N/2 = m times. Every single tour is worse than optimal by a factor at least m/2 for some weighting.
+
+**Theorem.** For a class of connected graphs, the following are equivalent.
+1. There is a constant c such that every S in the class has one tour within a factor c of optimal for every weighting.
+2. k(S) is bounded on the class.
+3. For some t and m, no S in the class has a K₂,ₜ or an X_m minor.
+
+*Proof.* 1 ⇔ 2 is the theorem above. 2 ⇒ 3: k(S) ≥ k(H) for every minor H of a connected S, by a covering model and one vertex from each branch set (a bond of H gives a bond of S). And k(K₂,ₜ) ≥ 2⌊t/2⌋, k(X_m) ≥ m.
+
+3 ⇒ 2 uses the main theorem of Ding (1.5, statement read, proof not): a 2-connected graph without a large K₂,ₙ minor is built from *type-I graphs* and *augmentations* by 2-sums, in a bounded number of rounds. All graphs that occur are minors of S, so they also have no K₂,ₜ and no X_m minor.
+
+(i) *Blocks.* k(S) is the maximum over the blocks of S. A bond of S separates vertices of only one block, and all that hangs on a vertex of it is on the side of that vertex. Order a block and put next to each of its cut vertices, recursively, what hangs there, as an interval. (Bridges have k = 2.)
+
+(ii) *2-sums.* Let G be the 2-sum of G₀ with G₁, …, G_s over vertices z₁, …, z_s of degree 2 in G₀, where z_i has the neighbours x_i, y_i. Let k(G₀) ≤ κ and k(G_i) ≤ κ for all i. Order G₀ and replace each z_i by the vertices of G_i without x_i, y_i and z_i', in the order of G_i. Take a bond (A, B) of G.
+- If x_i and y_i are both in A, then B lies within G_i or outside it. In the first case it gives a bond of G_i (z_i' joins x_i and y_i) and only that interval is crossed, at most κ times. Otherwise the whole interval is in A.
+- If x_i ∈ A and y_i ∈ B, both A and B meet the two sides in connected sets, and the interval is crossed at most κ times, and at most once more at each end. Apart from at most t − 1 of them, this does not happen: the z_i with x_i and y_i on different sides, together with A and B in G₀ without these z_i, form a K₂,ₛ minor of G₀.
+
+So the order is crossed at most κ + (t−1)(κ+2) times. The number of rounds is bounded, so k is bounded.
+
+(iii) *Type-I graphs.* H has a Hamiltonian cycle C. Every chord crosses at most one other, and if ab and cd cross, then ac, bd or ad, bc are edges of C. Let (A, B) be a partition with p and q components, crossed 2r times by C. Call a crossing pair *used* if one chord is inside A and the other inside B, and let F be the set of used pairs. Then
+
+|F| ≥ r + 1 − p − q.
+
+(Delete the B-chord of every used pair. Of two crossing chords inside A delete one; the edges of C keep their ends connected. What is left inside A and inside B is drawn without crossings. For two families of blocks on 2r alternating arcs that do not cross, the numbers of blocks add up to at least r + 1.)
+
+Cut every used pair ab, cd between its two steps of C. This divides H into |F| + 1 regions, which form a tree. A region with d used pairs at it has one A- and one B-vertex from each, so it alternates at least d times. By the same inequality its components in A and B number at least max(2, ⌈d/2⌉ + 1). A used pair joins at most two pairs of components. So p + q ≥ 2 + Σ_{d ≥ 3} (⌈d/2⌉ − 1), and the tree has at most 2 + 2(p + q − 2) leaves. So if |F| is large and p + q bounded, the tree has a long path. The used pairs on it are parallel, and contracting the two paths of C between consecutive ones gives a crossed ladder with one more column than there are pairs. Hence |F|, and so r, is bounded in terms of m, p and q. For a bond p = q = 1.
+
+(iv) *Augmentations.* A bounded number of vertices, and a bounded number of fans and strips attached at 3 or 4 corners. Order the bounded part and then the inside of each fan or strip along its reference cycle. A bond meets a piece in parts with at most 4 components each (each contains a corner, unless one side lies inside the piece). By (iii) with p, q ≤ 4 each piece is crossed a bounded number of times. (The edges of C that a strip lacks only reduce the number of components when added.) ∎
+
+This is the exact dividing line for one tour. Outerplanar graphs are the case of factor 1.
 
 ## Which pairs are needed otherwise
 
@@ -128,10 +163,12 @@ Pairs three steps apart were hardly ever needed (only in the spider), although t
 
 - `wheels`: rims of 3, 4 (with 0, 1 and 3 joining edges) and 5: the factor without the four pairs is above 1 for all i, j (for b = 5, i = 0 and one j only). The largest K₂,ₜ minor, by brute force for N ≤ 9, is t = 2 and 3 for b = 3 and 4, and 4 and 5 with one and three joining edges. The single wheel: 3,000 random weightings with N ≤ 9.
 
-- `bonds.py small`: t and k for all 992 connected graphs with 4 to 7 vertices, exact. `families`: upper bounds on k by local search for ladders (2), circular ladders (6), Möbius ladders, wheels, two wheels and squares of cycles (4), constant up to 13 or 14 vertices; for K₂,ₙ k = n at n = 4, 6, 8, 10; 3 × m grids 4, 4, 6. `factor`: 300 graphs, 120 weightings each. The worst ratio was exactly k/2.
+- `bonds.py small`: t and k for all 992 connected graphs with 4 to 7 vertices, exact. `families`: upper bounds on k by local search for ladders (2), circular ladders (6), Möbius ladders, wheels, two wheels and squares of cycles (4), constant up to 13 or 14 vertices; for K₂,ₙ k = n at n = 4, 6, 8, 10; 3 × m grids 4, 4, 6. `factor`: 300 graphs, 120 weightings each. The worst ratio was exactly k/2. `crossed`: t = 4 for X₃ and X₄ (brute force), the bond argument checked on 200 random orders for m ≤ 8; local search finds k ≤ 6, 8, 10, 10 for m = 5, 6, 7, 8 (k = 6 exactly for m = 4). `type1`: the inequality of (iii) on 3,000 partitions of random type-I graphs with up to 14 vertices.
 
 ## Open
 
-- Conjectures A and B above. (#42)
+- Conjecture B above. (#42)
+- A good bound for k(S) in terms of t and m; the proof is far from the data.
+- Crossed ladders have maximum degree 4, so O(N) pairs contain an optimal tour for all weightings, although no single tour is good. What is the dividing line for O(N) pairs and a constant factor? (#37)
 - Which S need only O(N) pairs? Bounded degree suffices. K₂,ₙ does not, nor do two wheels with a common hub, which have no K₂,₄ minor. Excluding K₂,ₜ is left as a question for constant factors only. (#37)
 - Formalization (#38), prior art and review (#39).
