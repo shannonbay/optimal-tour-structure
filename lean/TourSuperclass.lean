@@ -20,3 +20,4 @@ import TourSuperclass.OneEdge
 import TourSuperclass.GoodStart
 import TourSuperclass.Linking
 import TourSuperclass.Reduction
+import TourSuperclass.Barrier

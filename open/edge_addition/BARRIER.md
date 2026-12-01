@@ -8,7 +8,13 @@ The order of quantifiers matters: δ₀ does not depend on C. So "for every δ, 
 
 It does **not** settle whether 8/7 can be beaten (#31): δ₀ is a small constant that is not computed here.
 
-**Status.** Proved on paper from two published ingredients. Not refereed or formalized.
+**Status.** Proved on paper from two published ingredients, not refereed. Its two elementary parts are machine-checked in `lean/TourSuperclass/Barrier.lean`, with standard axioms only:
+- `interface_sound` and `interface_complete` (the interface lemma, with the better constant 2D in place of 2D + 1);
+- `selector_search` (the selector lemma, without running times: fewer than k prefixes are kept at every stage, and the search finds a solution exactly when there is one).
+
+Not formalized: the PCP and Ruzsa–Szemerédi ingredients, the constraint-system steps, and section 4, which combines everything.
+
+The published ingredients are:
 1. *Ruzsa–Szemerédi graphs*: Goel, Kapralov and Khanna, Lemma 7.1. The statement was read; its proof is deferred to their full version and was not read.
 2. *PCPs of proximity*: Ben-Sasson, Goldreich, Harsha, Sudan and Vadhan ([full version](https://people.csail.mit.edu/madhu/papers/2004/bghsv-full.pdf)), Definition 2.3, Proposition 2.5 and Theorem 3.3 with constant t. The definition and the proposition were read, and the parameters of Theorem 3.3 as restated in their section 3.2; the proof was not.
 
@@ -53,6 +59,8 @@ A clause whose variables are all unspoiled and whose middle vertices have no exc
 
 **Checks** (`barrier.py`, exact integer programming). For 120 random formulas with up to 4 variables and 7 clauses the least excess is 0 exactly when the formula is satisfiable. For 60 formulas and every set of outputs, offering outside edges to the slots exactly of the true outputs gives excess 0 exactly when that assignment of the outputs extends to a satisfying one. With two induced matchings guarded by two formulas, the least excess is 0 exactly when one of them is satisfiable, and deleting the matching of the only satisfiable one makes it positive.
 
+*In Lean* a formula is given by its occurrences of literals, a permutation going round each clause, and one going round the blocks of each variable. An output is a block without its middle T-edge, and its two middle vertices are the slots, so every variable has one cycle of blocks. A middle vertex with excess spoils the variable of its own clause, which removes the extra x from the count. `acyc_of_isAcyclic` and `isAcyclic_of_acyc` connect the "no cycles" condition to Mathlib's `IsAcyclic`.
+
 (An earlier draft assumed this lemma and used a different read-out gadget, which is no longer needed.)
 
 ## 4. The construction
@@ -85,6 +93,5 @@ Return all r for which the output contains at least half of the copies of M_r, t
 ## Open
 
 - Read the proofs of ingredients 1 and 2.
-- Formalize the interface lemma and the selector lemma (both are elementary).
 - What is the largest δ₀ this gives? Is there a barrier at 8/7, or at any explicit constant?
 - Is there an unconditional version for restricted kinds of algorithm?
