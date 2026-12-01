@@ -38,7 +38,7 @@ For d-regular F this covers every d: for small d keep F, for large d the tour it
 
 **A largest subgraph of maximum degree d.** Let S, T, t have m vertices each. F joins S to everything in T ∪ t, and T carries a path. Then ℓ(F) = 3m − 1. Every edge has an end in S or lies on the path, so a subgraph of maximum degree d has at most dm + m − 1 edges. One attains this by keeping the path, filling T up to degree d from S, and sending the remaining about 2m edges at S to only 2m/d vertices of t. Its linear forests have at most about 2m + 2m/d edges: a third is lost. Computed exactly (MILP, throwaway code): for (m, d) = (12, 4), (18, 6), (24, 6), ℓ drops from 35, 53, 71 to 29, 41, 55.
 
-The choice of subgraph here is adversarial. A fairer rule (spreading the degrees) survives this example, and is not analysed.
+The choice of subgraph here is adversarial. A fairer rule (spreading the degrees) survives this example, and is analysed in section 5.
 
 ## 4. Where the difficulty is
 
@@ -52,8 +52,31 @@ Take S = X and T = Y, and let H be a subgraph. Some r has |H ∩ M_r| ≤ |H|/k.
 
 **What this does and does not show.** It rules out this route: any sparsifier that treats the free set T' as arbitrary needs a superlinear number of edges. It does not rule out sparse graphs containing a near-optimal tour. There, the T-edges are part of the input (and all kept), so the algorithm may use them to tell which sets T' can occur. A barrier for the real question would have to hide the right T' computationally, for example by composing many hard instances, as in the exact case of `GOOD_START.md`. In the other direction, the same paper shows that a forest is enough for a factor 3/4 in a related one-sided problem (its Theorem 5.1).
 
+## 5. Four more candidates (issue #31)
+
+A subgraph F' gives a ratio below 8/7 only if it loses less than about N/7 edges of the largest linear forest, when F is (nearly) Hamiltonian. Three of the following lose more. All losses are up to O(1).
+
+**Layers.** Let M_1 be a maximum 2-matching of F, M_2 one of F − M_1, and so on, and F' = M_1 ∪ … ∪ M_c.
+
+*When it works.* F' has maximum degree at most 2c, so by the linear arboricity theorem of section 2, ℓ(F') ≥ (1 − O(c^(−1/3)))·(|M_1| + … + |M_c|)/c. If |M_c| ≥ (1−η)N, the loss is at most (η + O(c^(−1/3)))N.
+
+*When it fails.* With an unlucky choice of the M_i, it can lose N/5, for every fixed c. Take s blocks, each a vertex x_i and an edge t_i t_i', with edges x_i t_i and x_i t_i' (a triangle). Add the critical edges t_i' x_{i+1}, a cycle y_1 z_1 y_2 z_2 … y_s z_s, and all edges x_i y_j. N = 5s.
+- ℓ(F) ≥ 5s − 2: the critical edges make one cycle of the blocks.
+- M_1 can be the triangles and the y–z cycle, which is all of N. After that every edge touches some x_i, so 2s edges are the most, and M_2, M_3, … can all consist of x–y edges. No critical edge is kept.
+- ℓ(F') ≤ 4s. The *missing degree* of a vertex is 2 minus its degree in the forest, so ℓ = N − (total missing degree)/2. Let u_i ∈ {0, 1, 2} be the number of x–y edges at x_i, and a = Σ u_i. On the y–z cycle, the a x–y edges use a of the 2s places at the y_j, so at most 2s − a edges y–z are used, and the z_j are missing at least a in degree. In block i at most 2 of the 3 triangle edges are used, and at most 1 + (2 − u_i) of them. The degrees in the block add up to at most 4, 5, 4 for u_i = 0, 1, 2 (for u_i = 2 the only triangle edge is t_i t_i'), so at least 2, 1, 2 are missing. So the total missing degree is at least Σ_i (2, 1, 2 for u_i = 0, 1, 2) + a with a = Σ u_i, which is at least 2s. Since ℓ = N − (missing degree)/2, ℓ(F') ≤ 5s − s = 4s. ∎
+
+Exact computation agrees: for s = 6, 8, 10 (c = 2, 3 further layers, each verified to be maximum), ℓ drops from 29, 39, 49 to 24, 32, 40. Requiring triangle-free 2-matchings does not save it: with blocks of 4 vertices (x_i and a path of 3) the loss is about N/6. Computed: from 35, 47 to 30, 40.
+
+**Layers and all edges at low-degree vertices.** Repeatedly removing vertices of degree at most D and keeping all their edges costs at most DN edges. In the example that would keep the critical edges, since t_i' has degree 3. Adding D + 1 vertices W that are joined to all t_i, t_i', z_j, and carry a cycle of their own, hides them: W has O(1) vertices, so it changes ℓ by O(1), M_1 can contain the cycle on W, and later layers can saturate W by edges to the z_j. So this also loses about N/5 for fixed D and c.
+
+**Evenly spread subgraph alone.** Choose F' of maximum degree d on one side and as even as possible on the other. Take vertex sets S_1, S_2, T_1, T_2, T_3 of sizes s, s, s, 2s, s, with S_1–T_2 and S_2–T_1 complete, a critical cycle alternating between S_1 and T_1, a path alternating between S_2 and T_3, and a cycle on T_2. Spreading the d edges of each vertex of S_1 ∪ S_2 evenly keeps no critical edge, and T_1 can only be reached through S_2, which T_3 needs. The loss is about s = N/6. Computed with a minimum-cost flow (ties broken against the critical edges) for s = 6, 8, 10 and d = 6: ℓ drops from 35, 47, 59 to 29, 39, 49.
+
+**Evenly spread subgraph and layers together** is *not* refuted. The natural combination of the two examples (triangles, with S_2 and T_3 as decoys for T_1) has a loss of about 0.115N < N/7 at its best sizes (an estimate, not computed). Nothing is proved about this candidate.
+
+`layers.py` runs the computations. The counterexamples break ties adversarially, so a rule that breaks them well (for example at random) is not excluded by them. For the triangle-free variant and the evenly spread subgraph the loss is computed and argued, not proved.
+
 ## Open
 
 - The question above. Its one-sided matching version is answered (no).
 - Any polynomial-time sparse graph containing a tour better than 8/7 for every F.
-- Does a fair degree-constrained subgraph (spreading the degrees as evenly as possible), or a union of several, work?
+- Does an evenly spread subgraph together with several maximum 2-matchings guarantee a ratio below 8/7? (Each alone does not.)
