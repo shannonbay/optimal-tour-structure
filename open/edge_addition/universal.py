@@ -1,0 +1,138 @@
+"""How few pairs contain an optimal tour for EVERY weighting of S? (Heuristic estimate.)
+
+Usage: python universal.py | python universal.py outerplanar | python universal.py converse
+For sampled weightings, pairs of S^3 are removed greedily while every sample keeps an optimal tour. The
+result is only good for the samples, so it is an estimate from below of what this greedy order needs.
+"""
+import itertools
+import random
+import sys
+
+import networkx as nx
+
+
+def held_karp(W, ok):
+    n = len(W)
+    nb = [[y for y in range(1, n) if ok[x][y]] for x in range(n)]
+    f = [{} for _ in range(1 << n)]
+    f[1][0] = 0
+    for mask in range(1, 1 << n, 2):
+        for x, v in f[mask].items():
+            for y in nb[x]:
+                if not mask >> y & 1:
+                    g = f[mask | 1 << y]
+                    if v + W[x][y] < g.get(y, 1 << 60):
+                        g[y] = v + W[x][y]
+    return min((v + W[x][0] for x, v in f[-1].items() if x and ok[x][0]), default=1 << 60)
+
+
+def estimate(S, samples, rng):
+    S = nx.convert_node_labels_to_integers(S)
+    n = len(S)
+    cube = nx.power(S, 3)
+    ok = [[cube.has_edge(a, b) for b in range(n)] for a in range(n)]
+    data = []
+    for _ in range(samples):
+        choices = rng.choice(((1, 50), (1, 2, 3), tuple(range(1, 40)), (1, 10, 100)))
+        for a, b in S.edges:
+            S[a][b]["w"] = rng.choice(choices)
+        d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+        W = [[d[a][b] for b in range(n)] for a in range(n)]
+        data.append((W, held_karp(W, ok)))
+    pairs = list(cube.edges)
+    rng.shuffle(pairs)
+    hop = dict(nx.all_pairs_shortest_path_length(S))
+    pairs.sort(key=lambda e: -hop[e[0]][e[1]])
+    keep = cube.number_of_edges()
+    hard = []      # samples that refused a removal are tried first
+    for a, b in pairs:
+        ok[a][b] = ok[b][a] = False
+        order = sorted(range(len(data)), key=lambda i: -hard.count(i)) if hard else range(len(data))
+        bad = next((i for i in order if held_karp(data[i][0], ok) > data[i][1]), None)
+        if bad is None:
+            keep -= 1
+        else:
+            hard.append(bad)
+            ok[a][b] = ok[b][a] = True
+    left = [e for e in itertools.combinations(range(n), 2) if ok[e[0]][e[1]]]
+    return n, S.number_of_edges(), cube.number_of_edges(), keep, [sum(hop[a][b] == h for a, b in left) for h in (1, 2, 3)]
+
+
+def main():
+    rng = random.Random(34)
+    fan = nx.path_graph(7)
+    fan.add_edges_from((7, i) for i in range(7))
+    spider = nx.Graph([(0, 1), (1, 2), (0, 3), (3, 4), (0, 5), (5, 6)])
+    fams = {"path": nx.path_graph(8), "star": nx.star_graph(7), "spider": spider, "cycle": nx.cycle_graph(8), "fan": fan,
+            "wheel": nx.wheel_graph(8), "grid 2x4": nx.grid_2d_graph(2, 4), "cubic": nx.cubical_graph(),
+            "K(3,5)": nx.complete_bipartite_graph(3, 5), "K(2,6)": nx.complete_bipartite_graph(2, 6),
+            "theta": nx.Graph([(0, 1), (1, 2), (2, 7), (0, 3), (3, 4), (4, 7), (0, 5), (5, 6), (6, 7)])}
+    for name, S in fams.items():
+        print(name, "(N, edges of S, pairs of the cube, pairs kept, by hop distance):", estimate(S, 250, rng), flush=True)
+
+
+def outerplanar():
+    """The boundary order is optimal for every weighting of a connected outerplanar graph."""
+    rng, tested, trees = random.Random(7), 0, 0
+    while tested < 400:
+        n = rng.randint(4, 10)
+        chords = []
+        for e in rng.sample(list(itertools.combinations(range(n), 2)), n * (n - 1) // 2):
+            if all(not (a < e[0] < b < e[1] or e[0] < a < e[1] < b) for a, b in chords):
+                chords.append(e)
+        S = nx.Graph(chords)                      # a maximal outerplanar graph with boundary 0, ..., n-1
+        drop = rng.random()
+        for e in rng.sample(list(S.edges), S.number_of_edges()):
+            if rng.random() < drop:
+                S.remove_edge(*e)
+                if not nx.is_connected(S):
+                    S.add_edge(*e)
+        for a, b in S.edges:
+            S[a][b]["w"] = rng.choice((1, 50, rng.randint(1, 40)))
+        d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+        W = [[d[a][b] for b in range(n)] for a in range(n)]
+        for a, b, c, e in itertools.combinations(range(n), 4):
+            assert W[a][c] + W[b][e] >= max(W[a][b] + W[c][e], W[a][e] + W[b][c])
+        assert sum(W[i][(i + 1) % n] for i in range(n)) == held_karp(W, [[True] * n] * n)
+        tested += 1
+        trees += nx.is_tree(S)
+    print("400 connected outerplanar graphs (", trees, "of them trees): the boundary order is optimal")
+
+
+def converse():
+    """All connected graphs with 4 to 7 vertices: some tour optimal for all weightings with weights 1 and 1000
+    (7 vertices: for 150 sampled ones) exactly when the graph is outerplanar (planar with an apex added)."""
+    import numpy as np
+    from networkx.generators.atlas import graph_atlas_g
+    rng, count = random.Random(5), {}
+    for S in graph_atlas_g():
+        n = len(S)
+        if n < 4 or not nx.is_connected(S):
+            continue
+        A = S.copy()
+        A.add_edges_from(("apex", v) for v in S)
+        outer = nx.check_planarity(A)[0]
+        P = [(0, *p) for p in itertools.permutations(range(1, n)) if p[0] < p[-1]]
+        P = np.array(P)
+        alive = np.ones(len(P), bool)
+        E = list(S.edges)
+        W = itertools.product((1, 1000), repeat=len(E)) if len(E) <= 9 and n < 7 else (
+            [rng.choice((1, 1000)) for _ in E] for _ in range(150))
+        for w in W:
+            D = np.full((n, n), 10 ** 7)
+            np.fill_diagonal(D, 0)
+            for (a, b), x in zip(E, w):
+                D[a, b] = D[b, a] = x
+            for m in range(n):
+                D = np.minimum(D, D[:, m:m + 1] + D[m:m + 1, :])
+            L = D[P, np.roll(P, -1, axis=1)].sum(axis=1)
+            alive &= L == L.min()
+            if not alive.any():
+                break
+        count[n, outer, bool(alive.any())] = count.get((n, outer, bool(alive.any())), 0) + 1
+    print("(N, outerplanar, a tour survived all weightings): number of graphs", count)
+    assert all(o == a for _, o, a in count)
+
+
+if __name__ == "__main__":
+    {"outerplanar": outerplanar, "converse": converse}.get("".join(sys.argv[1:]), main)()

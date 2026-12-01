@@ -30,7 +30,7 @@ So the excess over (1 − k/N)·w(C) = s is at least N + s − 2, that is (3/2 �
 
 **Corollary.** Fix c ≥ 1. There are tours C on the line, with ρ(C) bounded by a constant depending on c only, for which no o(N) added edges give a tour within factor c. (Take L with L − 1 ≥ 8c. If k ≤ N/4, the weight is at least (N/2)(L − 1) ≥ 4cN > c·opt, since 1 − 1/4 − 1/(2L) ≥ 1/2.)
 
-So even in the simplest doubling metric, the number of edges needed is Θ(N), and the spanner's cube is optimal in N up to the constant D³.
+So even in the simplest doubling metric, the number of edges needed is Θ(N), and N are enough (the edges of an optimal tour).
 
 ## 2. A final set of edges
 
@@ -39,6 +39,8 @@ If H ⊇ S³ for a (1+ε)-spanner S, then opt(H) ≤ (1+ε)·opt, by the machine
 For the goal of this directory: in doubling metrics, adding edges to any graph with a known optimal tour reduces to a bounded-degree set of *essential* edges. All others together are worth at most a factor 1+ε. This is an existence statement about optima: after adding S³, the new optimal tour still has to be found. A closed walk in S of weight W gives a tour of weight at most W in polynomial time (on paper).
 
 In general metrics there is no such set of O(N) edges computable in polynomial time, unless P = NP and subject to the published results in `BARRIER.md`.
+
+**This is not the cheapest set.** Bartal, Gottlieb and Krauthgamer (2012) have a randomized PTAS for TSP in doubling metrics (abstract read). Its tour is a (1+ε)-optimal set of only N edges, computed in polynomial time, so there the final set of S³ is not needed. What S³ adds is that it does not depend on the weights of S, and that it loses nothing in graph metrics. See `UNIVERSAL.md` for the number of pairs needed for all weights.
 
 ## 3. One edge, on the line
 
@@ -56,4 +58,3 @@ The construction in `EDGE_ADDITION.md` uses distance 1 across an arc S and ε in
 
 - The best constant when k = κN for a fixed κ < 1. The sharp example has k = N − 1. An earlier version of this file guessed the constant 1 for all k, which is false.
 - Choosing the k edges best for a given C is hard in general (k = N is TSP). How well can it be approximated in doubling metrics?
-- Which edges of S³ are needed? D³ is wasteful, since the proof uses only the pairs of one circuit.

@@ -28,7 +28,7 @@ Power 3 is best possible: the spider with three legs of length 2 has no Hamilton
 ## Corollaries
 
 1. **No loss in graph metrics.** In the shortest-path metric of a connected weighted graph S, S³ contains an *optimal* tour. (Replace every step of an optimal tour by a shortest path.)
-2. **Spanners.** If S is a t-spanner of a metric, S³ contains a tour of at most t times the optimum. It has at most N·D³ edges if S has maximum degree D ≥ 2. For doubling and Euclidean metrics there are (1+ε)-spanners with D = (2 + 1/ε)^O(dim) (Chan, Gupta, Maggs, Zhou). So O_{ε,dim}(N) edges contain a (1+ε)-optimal tour, which answers the question in #34 for these metrics.
+2. **Spanners.** If S is a t-spanner of a metric, S³ contains a tour of at most t times the optimum. It has at most N·D³ edges if S has maximum degree D ≥ 2. For doubling and Euclidean metrics there are (1+ε)-spanners with D = (2 + 1/ε)^O(dim) (Chan, Gupta, Maggs, Zhou). So O_{ε,dim}(N) edges contain a (1+ε)-optimal tour, which answers the question in #34 for these metrics. (For a single metric this is weaker than the known PTAS, whose tour has only N edges; the cube's point is that it works for all weights of S at once. See `UNIVERSAL.md`.)
 3. **Fit with the barrier (`BARRIER.md`).** With distances 1 and 2, a (1+ε)-spanner with ε < 1 contains all pairs at distance 1, and there can be about N²/2 of them.
 
 The cube contains the good tour; finding it is a separate problem. The theorem turns any good closed walk in S into one.
