@@ -57,6 +57,7 @@ The pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` �
 | `closed/three_connectivity` | C_min ⊆ min-weight 3-vertex-connected graph containing a tour |
 | `open/gap_bound` | Worst ratio of the best tour inside G'_k to C_min. Between k−1 and min(2k, about k²/8) for large N; see `GAP_BOUND.md` |
 | `open/tour_blocking` | Worst metric ratio when edges are missing (min degree or count), unique tours, Held–Karp certificates; see `TOUR_BLOCKING.md` |
+| `open/edge_addition` | How one added edge changes a known optimal tour (metric weights): the largest ratio is between ⌊(N+1)/3⌋ and ⌊N/2⌋; see `EDGE_ADDITION.md` |
 | `open/k_factors` | Optimal 2-factor ⊆ optimal 3-factor (even N) |
 | `open/tour_sparsifier` | Edge overlap of C_min with the optimal 3-factor |
 
