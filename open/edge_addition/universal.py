@@ -1,7 +1,7 @@
 """How few pairs contain an optimal tour for EVERY weighting of S? (Heuristic estimate.)
 
 Usage: python universal.py | python universal.py outerplanar | python universal.py converse
-       | python universal.py k2n
+       | python universal.py k2n | python universal.py wheels
 For sampled weightings, pairs of S^3 are removed greedily while every sample keeps an optimal tour. The
 result is only good for the samples, so it is an estimate from below of what this greedy order needs.
 """
@@ -186,5 +186,100 @@ def k2n():
     print("random pair sets with a tour, by independence number s (factor at least s - 1 in all):", tested)
 
 
+def k2t(S):
+    """Largest t such that S has a K(2, t) minor, by brute force."""
+    S = nx.convert_node_labels_to_integers(S)
+    n = len(S)
+    nb = [sum(1 << y for y in S[x]) for x in range(n)]
+    conn, N = [False] * (1 << n), [0] * (1 << n)
+    for m in range(1, 1 << n):
+        x = (m & -m).bit_length() - 1
+        N[m] = N[m & (m - 1)] | nb[x]
+        seen, new = 1 << x, 1 << x
+        while new:
+            new = N[new] & m & ~seen if new else 0
+            seen |= new
+        conn[m] = seen == m
+    best = 0
+    for A in range(1, 1 << n):
+        if not conn[A]:
+            continue
+        rest = ((1 << n) - 1) & ~A
+        B = rest
+        while B:
+            if conn[B] and A < B:
+                R = rest & ~B
+                touch = []
+                m = R
+                while m:
+                    if conn[m] and N[m] & A and N[m] & B:
+                        touch.append(m)
+                    m = (m - 1) & R
+                touch = [m for m in touch if not any(o != m and o & m == o for o in touch)]
+
+                def pack(i, used):
+                    return max((1 + pack(j + 1, used | touch[j]) for j in range(i, len(touch)) if not touch[j] & used), default=0)
+                best = max(best, pack(0, 0))
+            B = (B - 1) & rest
+    return best
+
+
+def two_wheels(b, join=0):
+    S = nx.Graph()
+    for k in (0, 1):
+        for i in range(b):
+            S.add_edge((k, i), (k, (i + 1) % b))
+            S.add_edge((k, i), "v")
+    for i in range(join):
+        S.add_edge((0, i), (1, (-i) % b))
+    return S
+
+
+def one_wheel():
+    """Random weightings of one wheel: rim and spokes contain an optimal tour."""
+    rng, bad = random.Random(37), 0
+    for _ in range(3000):
+        b = rng.randint(3, 8)
+        S = nx.Graph()
+        c = rng.choice(((1, 50), (1, 2, 3), tuple(range(1, 40)), (1, 10, 100)))
+        for i in range(b):
+            S.add_edge(i, (i + 1) % b, w=rng.choice(c))
+            S.add_edge(i, b, w=rng.choice(c))
+        d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+        W = [[d[p][q] for q in range(b + 1)] for p in range(b + 1)]
+        rim = sum(W[i][(i + 1) % b] for i in range(b))
+        best = rim + min(W[i][b] + W[b][(i + 1) % b] - W[i][(i + 1) % b] for i in range(b))
+        bad += best > held_karp(W, [[True] * (b + 1)] * (b + 1))
+    print("3000 weighted wheels with 4 to 9 vertices: rim order with the hub inserted is not optimal in", bad)
+
+
+def wheels():
+    """Two wheels with a common hub: for all i, j every optimal tour uses a pair in {i, i+1} x {j, j+1}."""
+    one_wheel()
+    for b, join in ((3, 0), (4, 0), (4, 1), (4, 3), (5, 0)):
+        S = two_wheels(b, join)
+        V = list(S)
+        N, worst = len(V), 99
+        for i, j in itertools.product(range(b), repeat=2):
+            for x, y in S.edges:
+                if y == "v" or x == "v":
+                    k, p = x if y == "v" else y
+                    S[x][y]["w"] = 1 if (p - (i, j)[k]) % b in (0, 1) else 50
+                else:
+                    S[x][y]["w"] = 1 if x[0] == y[0] else 50
+            d = dict(nx.all_pairs_dijkstra_path_length(S, weight="w"))
+            W = [[d[p][q] for q in V] for p in V]
+            opt = held_karp(W, [[True] * N] * N)
+            assert opt == 2 * (b - 1) + 4
+            bad = {frozenset(((0, (i + s) % b), (1, (j + t) % b))) for s in (0, 1) for t in (0, 1)}
+            ok = [[frozenset((p, q)) not in bad for q in V] for p in V]
+            worst = min(worst, held_karp(W, ok) / opt)
+            if b == 5 and i:
+                break
+        print(f"rims of {b}, {join} joining edges: without those pairs at least {worst:.4f} times the optimum;",
+              "largest K(2,t) minor:", k2t(S) if N <= 9 else "not computed", flush=True)
+        assert worst > 1
+
+
 if __name__ == "__main__":
-    {"outerplanar": outerplanar, "converse": converse, "k2n": k2n}.get("".join(sys.argv[1:]), main)()
+    {"outerplanar": outerplanar, "converse": converse, "k2n": k2n, "wheels": wheels}.get("".join(sys.argv[1:]), main)()

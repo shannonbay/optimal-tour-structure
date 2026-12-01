@@ -62,6 +62,22 @@ Let S = K₂,ₙ with sides {u, v} and n ≥ 3 *leaves*, so N = n + 2. It is pla
 
 This is about sets chosen without looking at the weights. For one weighted planar graph, a PTAS is known (Klein; recalled, not read), and its tour has N edges.
 
+## Excluding K₂,ₜ is not enough
+
+K₂,ₙ suggests excluding a K₂,ₜ minor. For optimal tours this fails already at t = 4.
+
+Let S be two wheels with b ≥ 3 rim vertices each and a common hub v, so N = 2b + 1 and S has 4b edges. It is planar. It has no K₂,₄ minor: a K₂,ₜ minor with t ≥ 2 is 2-connected, so it would lie in one wheel. There, if the hub is in neither of the two large branch sets, they are arcs of the rim, and the sets adjacent to both number at most 3 (one in each of the two gaps, and one containing the hub). If the hub is in one of them, the other is an arc, with only two other rim neighbours.
+
+**Theorem.** U(S) ≥ b²/4.
+
+*Proof.* Fix i and j. Give weight 1 to all rim edges, to the spokes at places i and i+1 of rim 1 and at j and j+1 of rim 2, and weight 10 to the other spokes. Opening both rims there gives a tour of weight 2(b−1) + 4 = 2b + 2. Take any tour. Rim 1, rim 2 and {v} are each left at least twice, so at least three steps go between two of them, and at most two of these are at v. So some step goes from rim 1 to rim 2. All distances are integers and at least 1, and there are 2b + 1 steps. A step from rim 1 to rim 2 weighs at least 2, with equality only for its ends in {i, i+1} and {j, j+1}. So a tour of weight 2b + 2 uses one of these four pairs. A pair serves at most four choices of (i, j), and there are b². ∎
+
+The loss without those pairs is only 1 + 1/(2b+2), so this says nothing about constant factors.
+
+A single wheel seems to need only rim and spokes, 2(N−1) pairs: the rim vertices satisfy the inequalities, and inserting the hub in the rim order was optimal in 3,000 random weightings (not proved).
+
+So cut vertices are one obstacle: at a shared vertex, what each side may need multiplies. Edges between the rims do not remove it, if they are heavy: the proof is the same. `wheels` has examples with one and with three such edges.
+
 ## Which pairs are needed otherwise
 
 `universal.py` removes pairs of the cube greedily while 250 sampled weightings keep an optimal tour. This only estimates U(S), since other weightings may need more.
@@ -84,7 +100,9 @@ Pairs three steps apart were hardly ever needed (only in the spider), although t
 
 - `k2n`: K₂,ₙ for 3 ≤ n ≤ 6 and all i, a, b: without ai and bi the factor is at least 1.499 with near-zero weights. And (c) on random pair sets with n ≤ 7.
 
+- `wheels`: rims of 3, 4 (with 0, 1 and 3 joining edges) and 5: the factor without the four pairs is above 1 for all i, j (for b = 5, i = 0 and one j only). The largest K₂,ₜ minor, by brute force for N ≤ 9, is t = 2 and 3 for b = 3 and 4, and 4 and 5 with one and three joining edges. The single wheel: 3,000 random weightings with N ≤ 9.
+
 ## Open
 
-- Which S need only O(N) pairs? Bounded degree suffices and K₂,ₙ does not. (#37)
+- Which S need only O(N) pairs? Bounded degree suffices. K₂,ₙ does not, nor do two wheels with a common hub, which have no K₂,₄ minor. Excluding K₂,ₜ is left as a question for constant factors only. (#37)
 - Formalization (#38), prior art and review (#39).
