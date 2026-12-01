@@ -28,3 +28,7 @@ import TourSuperclass.Universal
 import TourSuperclass.Bonds
 import TourSuperclass.Half
 import TourSuperclass.TypeOne
+import TourSuperclass.Order
+import TourSuperclass.Blocks
+import TourSuperclass.TwoSum
+import TourSuperclass.Augment
