@@ -16,3 +16,5 @@ import TourSuperclass.Seven
 import TourSuperclass.SevenVertices
 import TourSuperclass.Forest
 import TourSuperclass.ForestTour
+import TourSuperclass.OneEdge
+import TourSuperclass.GoodStart

@@ -7,7 +7,7 @@ Issue #28. Fix a metric on N ≥ 4 points. G is a Hamiltonian graph on the point
 2. *No constant bounds r(N).* ⌊(N+1)/3⌋ ≤ r(N) ≤ ⌊N/2⌋ for N ≥ 5.
 3. *Exact values.* r(N) = 2, 2, 2, 3, 3, 4, 4, 4 for N = 4, …, 11 (exhaustive, integer arithmetic).
 
-Results 1 and 2 are proved on paper, not refereed or formalized. No literature search has been done on this ratio.
+Result 2 is machine-checked, with standard axioms only: `one_edge_lower` and `one_edge_upper` in `lean/TourSuperclass/OneEdge.lean`. The lower bound is stated for every η > 0 (ratio at least ⌊(N+1)/3⌋ − η). Lean does not prove that G has exactly one tour, only that every tour of G uses the chords and the two crossing path edges, which is enough. Result 1 is on paper only, not refereed. No literature search has been done on this ratio.
 
 ## 1. Reduction
 

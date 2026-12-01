@@ -7,7 +7,7 @@ Issue #30. If opt(G_0) ≤ c·opt(K_N), then no edge or sequence of edges added 
 2. *Computed from the metric.* N edges give 3/2 (Christofides).
 3. *Exact.* A polynomial-time algorithm cannot always find a graph with O(N^{2−ε}) edges that contains an optimal tour, unless NP ⊆ coNP/poly, even with weights 1 and 2. This is a corollary of a published theorem, which was seen in a search extract only.
 
-1 is proved on paper, not refereed or formalized.
+The bounds in 1 are machine-checked, with standard axioms only, in `lean/TourSuperclass/GoodStart.lean`: `guarantee_edges` (stated as N² ≤ 2c·|E| + cN, for 2c + 2 ≤ N), `hubs_upper` and `hubs_lower`.
 
 ## 1. Without looking at the metric
 
