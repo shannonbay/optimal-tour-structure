@@ -22,3 +22,4 @@ import TourSuperclass.Linking
 import TourSuperclass.Reduction
 import TourSuperclass.Barrier
 import TourSuperclass.Combine
+import TourSuperclass.Cube

@@ -39,7 +39,7 @@ python closed/engulfment/exact-augmentation-harness.py           # one instance,
 python closed/k_n_minus_2/run_k_N_minus_2.py                     # one instance, C_min vs G'_{N-2}
 python open/gap_bound/gap_family.py                              # check the gap lower bound by MILP
 python open/gap_bound/gap_lp.py 6 3                              # worst ratio for small N, k by LP
-cd lean; lake exe cache get; lake build                          # counterexample theorem, k-1 and 2k gap bounds, tour-blocking and edge-addition theorems
+cd lean; lake exe cache get; lake build                          # counterexample theorem, k-1 and 2k gap bounds, tour-blocking, edge-addition and cube theorems
 ```
 
 To run a single batch instance, import the runner and call `generate_complete_graph` plus its test function, with the same `weight_range` and `cluster_params` as its `__main__` block. Those values and the seed and model determine the weights, and they differ between scripts and from the function defaults.
@@ -57,7 +57,7 @@ The pipeline is: `generate_complete_graph` → `canonical_hamiltonian_cycles` �
 | `closed/three_connectivity` | C_min ⊆ min-weight 3-vertex-connected graph containing a tour |
 | `open/gap_bound` | Worst ratio of the best tour inside G'_k to C_min. Between k−1 and min(2k, about k²/8) for large N; see `GAP_BOUND.md` |
 | `open/tour_blocking` | Worst metric ratio when edges are missing (min degree or count), unique tours, Held–Karp certificates; see `TOUR_BLOCKING.md` |
-| `open/edge_addition` | How one added edge changes a known optimal tour (metric weights): the largest ratio is between ⌊(N+1)/3⌋ and ⌊N/2⌋; see `EDGE_ADDITION.md` |
+| `open/edge_addition` | How one added edge changes a known optimal tour (metric weights): the largest ratio is between ⌊(N+1)/3⌋ and ⌊N/2⌋; see `EDGE_ADDITION.md`. `SPECIAL_METRICS.md`: the cube of a graph contains an optimal tour of its shortest-path metric |
 | `open/k_factors` | Optimal 2-factor ⊆ optimal 3-factor (even N) |
 | `open/tour_sparsifier` | Edge overlap of C_min with the optimal 3-factor |
 

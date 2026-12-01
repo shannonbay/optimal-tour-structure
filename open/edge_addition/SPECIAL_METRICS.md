@@ -1,6 +1,6 @@
 # The cube of a sparse graph contains a good tour (issue #34)
 
-**Status.** The theorem is proved on paper, not refereed or formalized. Corollary 2 also uses a published spanner theorem, of which only the statement was seen (abstract, and a later paper that quotes it). Checks: `cube_theorem.py` runs the proof literally; `powers.py` has brute-force checks. Not a novelty claim: that the cube of a connected graph is Hamiltonian is Sekanina's theorem. Short searches did not find the version with lengths, but the work after Sekanina, Rao–Smith and the doubling TSP papers were not read.
+**Status.** The theorem and the first sentence of corollary 2 are machine-checked (`cube_tour` and `cube_spanner` in `lean/TourSuperclass/Cube.lean`, standard axioms only), except for the running time. They hold for walks in S and any metric on its vertices. Not refereed. Corollary 2 also uses a published spanner theorem, of which only the statement was seen (abstract, and a later paper that quotes it). Checks: `cube_theorem.py` runs the proof literally; `powers.py` has brute-force checks. Not a novelty claim: that the cube of a connected graph is Hamiltonian is Sekanina's theorem. Short searches did not find the version with lengths, but the work after Sekanina, Rao–Smith and the doubling TSP papers were not read.
 
 A spanner alone is not enough. For points on a line the path is an exact spanner, and it contains no tour. S³ joins vertices at most 3 edges apart in S.
 
@@ -12,12 +12,10 @@ Let S be a connected graph with positive weights and at least 3 vertices. Every 
 
 **Two forests.** Let T be a spanning tree of M. The rest M − T contains no cycle C, since M − C would contain T. So M is the union of a tree and a forest. Root both; the *head* of an edge is its child, the other end its *tail*. Every vertex is the head of at most two edges.
 
-**Choosing A.** At every vertex, pair the two edges it is the head of, if there are two (*head pair*), and pair up the edges it is the tail of, leaving out one if their number is odd (*tail pairs*). Every edge is in at most one head pair and at most one tail pair, so the pairs form paths and cycles in which the two kinds alternate. There is a set A of edges, with B the others, such that
+**Choosing A.** At every vertex, pair the two edges it is the head of, if there are two (*head pair*), and pair up the edges it is the tail of, leaving out one if their number is odd (*tail pairs*). Every edge is in at most one head pair and at most one tail pair, so the pairs form paths and cycles in which the two kinds alternate. The cycles are even, so the edges have a 2-colouring in which the two edges of each pair differ. Let A consist of one colour class and all edges in no head pair, and B of the others. Then
 
 1. of each head pair exactly one edge is in A, and an edge in no head pair is in A;
 2. of each tail pair at least one edge is in A.
-
-Indeed the cycles are even, so alternate A and B. On a path, run along it from one end, choosing that end so that it has no head pair, if there is such an end; otherwise choose it so that it has no tail pair, if it can be chosen so. If the first edge has no head pair, put it and its tail partner into A. Otherwise put the first edge into A. From there alternate B, A, B, A, …: each head pair is entered at an A-edge and left at a B-edge, and each later tail pair goes from B to A. A path whose last edge has no head pair ends with a tail pair, so that edge is in A, as required. (A path has no head pair at at least one end unless both its end pairs are head pairs, and then both ends lack a tail pair.)
 
 *Every vertex is the head of at most one edge of A, and at most half of its edges are in B.* The first claim is (1). For the second, a head pair has one edge in B, a single head edge none, every tail pair at most one, and a left-over tail edge at most one. So the number of B-edges is at most half the degree, rounded up, and the degree is even.
 
@@ -40,6 +38,8 @@ The cube contains the good tour; finding it is a separate problem. The theorem t
 - `cube_theorem.py`: 2,833 random walks in trees, sparse, complete and scale-free graphs. The claims of the proof are asserted, and the result is checked with networkx distances.
 - `powers.py cube`, `exact`: brute force, done before the proof was found and independent of it. An optimal tour was always in the cube (689 weighted graphs whose cube is not complete, N ≤ 12; and 600 random ones with N ≤ 10).
 - `powers.py walk`, `euclid`: an earlier, weaker theorem with power 3D − 2, by Hall's theorem on blocks of D positions of the circuit.
+
+The Lean proof differs in details: the forests come from Hall's theorem (a set with more edges than vertices contains a nonempty even set, by counting parities), and the circuit is a longest closed trail built from orbits of a permutation.
 
 ## Failed attempt
 
