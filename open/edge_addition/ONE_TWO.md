@@ -4,7 +4,7 @@ Issue #30, continuing `GOOD_START.md`. Distances are 1 on the edges of a graph F
 
 **Question.** Can a polynomial-time algorithm find, for every δ > 0, a graph with O_δ(N) edges containing a tour of length at most (1+δ)·opt?
 
-It is **open here**. What follows reduces it to sparsifying F, settles two kinds of F, and rules out two natural constructions. The benchmark is 8/7, the best known approximation ratio (Berman and Karpinski, seen in a search extract), which gives a graph with N edges containing an 8/7 tour. An approximation better than 535/534 is NP-hard (same source), but a sparse graph need not reveal its best tour.
+It is **open here**. What follows reduces it to sparsifying F, settles two kinds of F, rules out two natural constructions, and shows that the natural robust strengthening is false. The benchmark is 8/7, the best known approximation ratio (Berman and Karpinski, seen in a search extract), which gives a graph with N edges containing an 8/7 tour. An approximation better than 535/534 is NP-hard (same source), but a sparse graph need not reveal its best tour.
 
 Everything here is on paper, not refereed or formalized.
 
@@ -42,10 +42,16 @@ The choice of subgraph here is adversarial. A fairer rule (spreading the degrees
 
 Give every edge the capacity 1/k and every vertex the capacity 2, and maximize the total. The dual has half-integral optimal vertex prices, which split the vertices into S (price 1), R (price ½) and T (price 0). Edges inside T and between T and R are the only ones not covered by the prices. Each of them adds at least 1/(2k) to the dual value, which is at most N, so there are at most 2kN of them and **all can be kept**.
 
-What remains is the edges at S and inside R. There the optimal fractional solution is spread over many edges and saturates S and R, so there is no shortage of edges. The trouble is that the best linear forest may also use T-edges, and which vertices of T it fills is not known. So the kept edges between S and T have to serve *every* set of vertices of T that may remain free, roughly as well as F does (and similarly inside R). This is a robustness question about bipartite matchings: keep O_δ(N) edges H ⊆ F[S, T] such that for every T' ⊆ T the largest matching between S and T' in H is within δN of that in F. Sufficient conditions of this kind are related to matching covers, whose size is governed by Ruzsa–Szemerédi graphs (recalled, not checked), so a version that is robust for all pairs of subsets may be impossible. Whether the one-sided version is possible, or needed, is open here.
+What remains is the edges at S and inside R. There the optimal fractional solution is spread over many edges and saturates S and R, so there is no shortage of edges. The trouble is that the best linear forest may also use T-edges, and which vertices of T it fills is not known. So the kept edges between S and T have to serve *every* set of vertices of T that may remain free, roughly as well as F does (and similarly inside R). The robust version asks: keep O_δ(N) edges H ⊆ F[S, T] such that for every T' ⊆ T the largest matching between S and T' in H is within δN of that in F.
+
+**The robust version is false.** Goel, Kapralov and Khanna ([SODA 2012](https://www.cis.upenn.edu/~sanjeev/papers/soda12_matching.pdf), Lemma 7.2; the statement was read in the paper, its proof is deferred there to the full version and was not read) give, for every constant δ > 0, bipartite graphs on X and Y with |X| = n, |Y| = 2n whose edges are a union of k = n^Ω(1/log log n) induced 2-matchings M_1, …, M_k, each covering at least (½ − O(δ))n vertices of X. For every r there is also a matching of size at least (1 − O(δ))n between X and T_r, the part of Y covered by M_r.
+
+Take S = X and T = Y, and let H be a subgraph. Some r has |H ∩ M_r| ≤ |H|/k. Since M_r is induced, its vertices X_r ⊆ X have no edges to T_r outside M_r. So a matching between S and T_r in H has at most |X ∖ X_r| + |H|/k ≤ (½ + O(δ))n + |H|/k edges, against (1 − O(δ))n in F. If |H| = o(kn), about n/2 = N/6 are lost. So neither O(N) edges nor N^(1+o(1/log log N)) are enough.
+
+**What this does and does not show.** It rules out this route: any sparsifier that treats the free set T' as arbitrary needs a superlinear number of edges. It does not rule out sparse graphs containing a near-optimal tour. There, the T-edges are part of the input (and all kept), so the algorithm may use them to tell which sets T' can occur. A barrier for the real question would have to hide the right T' computationally, for example by composing many hard instances, as in the exact case of `GOOD_START.md`. In the other direction, the same paper shows that a forest is enough for a factor 3/4 in a related one-sided problem (its Theorem 5.1).
 
 ## Open
 
-- The question above, and its one-sided matching version.
+- The question above. Its one-sided matching version is answered (no).
 - Any polynomial-time sparse graph containing a tour better than 8/7 for every F.
 - Does a fair degree-constrained subgraph (spreading the degrees as evenly as possible), or a union of several, work?
