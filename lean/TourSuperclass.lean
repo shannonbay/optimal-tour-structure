@@ -32,3 +32,5 @@ import TourSuperclass.Order
 import TourSuperclass.Blocks
 import TourSuperclass.TwoSum
 import TourSuperclass.Augment
+import TourSuperclass.Sufficient
+import TourSuperclass.SufficientExamples
