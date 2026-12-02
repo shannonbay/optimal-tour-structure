@@ -1,7 +1,7 @@
 # Step III of DIRECT.md at formalization level: bounded path-width ⇒ bounded k
 
 **Status:** a rewrite of step III of `DIRECT.md` by one AI agent, as numbered lemmas with explicit constants and
-complete proofs, for the Lean plan (`DIRECT_LEAN_PLAN.md`, issue #43). Not reviewed, not formalized. Every lemma is
+complete proofs, for the Lean plan (`DIRECT_LEAN_PLAN.md`, issue #43). Reviewed once by another AI agent (`DIRECT_III_REVIEW.md`): **correct**, no counterexample and no gap needing a new idea; small implicit steps to write out: in III.5 (b) an edge of G[U] lying only in a bag outside i+1..j also lies in B_{i+1} or B_j; in III.7 (d) the inclusion follows from the equality, not from III.6; in III.15 (f) a vertex of V(K) outside K_g is never in c_{d_{g−1}}; III.17 and the T3 argument need "both rails move in every block" stated; the letter s is used twice. The reviewer tested confinement directly (the author's `iii_strip.py` builds runs where it holds by construction). Lemma F is proved on paper only. Not formalized. Every lemma is
 proved on paper; the counting lemmas are also tested by scripts (`direct/iii_*.py`, section "Checks"), which found
 no counterexample. Two places where `DIRECT.md` (and its review) were wrong or incomplete are repaired: the pair
 case of III.3 (Lemma III.17) and the "ends of the run" caveat (Lemma III.13). No gap is left in step III, as far as
@@ -15,7 +15,7 @@ recursion (R) below. Explicitly,
   f(t, m, w) ≤ (p+2) · 10^{p+1} · M^{p(p+1)(p+2)/6},  M = (p+1)²(2t+m+15).
 
 So f is singly exponential in p³ log(p(t+m)), not tower-like (DIRECT.md said "tower-like"). Examples (t = m = 3):
-f = 2,627 for w = 0; about 2^31 for w = 1; 2^68 for w = 2; 2^133 for w = 3.
+f = 2,627 for w = 0; about 2^30 for w = 1; about 2^68 for w = 2; about 2^132 for w = 3 (corrected after review).
 
 **The recursion (R).** κ_{p+1} := 0, and for q = p, p−1, …, 0:
 
