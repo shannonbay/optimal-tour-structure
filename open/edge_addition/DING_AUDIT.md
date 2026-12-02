@@ -77,6 +77,6 @@ is used, so this also settles H\F versus H. Bounded.
 - Deleting a degree-2 vertex z in the middle can cost half of X_M (z cuts its branch set); only contraction costs two columns.
 
 ## E. Other points in Ding
-- 5.7: two claims in the proof fail in explicit examples (`ding_57.py`), and a third by argument. A repaired paper proof with other constants, not reviewed, is in `DING_57.md`. No counterexample to the lemma is known.
+- 5.7: two claims in the proof fail in explicit examples (`ding_57.py`), and a third by argument. A repaired paper proof with other constants is in `DING_57.md`, reviewed once by an AI agent (`DING_57_REVIEW.md`), with step (g) of the assembly unclear. No counterexample to the lemma is known.
 - 6.1 followed: G/ab is Hamiltonian via cd; crossing pairs' 4-cycles are edge-disjoint. 6.2 followed. 6.3 sketch read, believed.
 - Sec. 3–4 and 5.2–5.6 read, not verified line by line; 3.3 and 1.2 are quoted from elsewhere.

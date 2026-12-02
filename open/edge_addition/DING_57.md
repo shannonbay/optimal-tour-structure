@@ -1,6 +1,6 @@
 # Lemma 5.7 and Theorem 5.1 of Ding, arXiv:1702.01355v1
 
-**Status.** Written by one AI agent and not reviewed; the marks "proved" and "verified" are that agent's. Only examples A and B of 1.2 have been confirmed by separate code (`ding_57.py`). The scripts `step.py` and `deep.py` named below are not in the repository. Nothing here is in Lean.
+**Status.** Written by one AI agent and reviewed once by an independent AI agent (`DING_57_REVIEW.md`), who found no error in 5.7R and one constant to tidy (applied below: cut at about rung 10). The marks "proved" and "verified" are the author's. Examples A and B of 1.2 are confirmed by separate code (`ding_57.py`); error C is confirmed by the reviewer's own construction. The reviewer re-derived 5.7R (0), (1), (3), (4) (redoing the Deep Lemma's enumeration independently) and (5), the assembly steps (f) and (h), and error C. Checked on random instances by the reviewer, not re-proved line by line: 5.7R (2) and the fan contraction. Step (g) of the assembly is unclear after review. Checked by one agent only (the author): 3.1, 3.2, 3.4, 4.1–4.5 (with the repair of 4.2), 5.2, 5.3, 2.x. Quoted and checked by nobody: Ding's 1.2 (used in 3.1) and 3.3. The scripts `step.py` and `deep.py` named below, and the reviewer's scripts, are not in the repository. Nothing here is in Lean.
 
 Symbols read from `pdftotext -layout` of the PDF (it keeps primes, <=, union; it loses the bar of "not in").
 Only v1 exists on arXiv; a search by title/author found no journal version or erratum.
@@ -26,7 +26,7 @@ B. "no fans of length >= 8" FALSE: a fan of length 7 with centre a whose last ri
    is adjacent to a and becomes the new rim end: length 8 (computer-checked: 7 -> 8, both int3).
 C. The way back FALSE: a second strip S1 with ends a,b, starting with plain paths a u.., b v..: in G' it has end edge ab. In G that edge
    is missing and a, b have degree 1 in S1: not a strip of G with these corners (degree condition); it must be shortened.
-   (Example C in step.py: G, G' int3.)
+   (Example C in step.py: G, G' int3. Confirmed by the reviewer's own construction: K5 outside, S0 maximal, S1 hung on (a,b).)
 These are constructions for the STEP. The strip can be as long as one wants, so |G| >= p is no obstacle. They are not
 counterexamples to the qualitative lemma, which is proved below with other constants. Whether 5.7 holds with exactly "< p" and ">= 8" is
 not determined (p = f4.5 is any function that works for 4.5).
@@ -54,6 +54,7 @@ Proof.
  {x2,x7}, {x2,x6}: two rests, each containing a full end pair or {x1,x8},{x4,x5} on different sides; joined outside, since |T| >= 3
  contains a full end pair, say a,b, and otherwise {a,b} would be an adjacent 2-cut or a cut vertex would exist. QED
  Computer check D: 3000 random (strip, outside) pairs, 0 failures.
+ [Checked on random instances by the reviewer, not re-proved line by line: 2803 + 1971 valid int3 instances, 0 failures.]
 (3) Fans. F a fan of length >= 3 of G'. Centre has degree >= 5, so is no interior vertex of a J. x2 in F: its rim neighbour in F that is interior to F
  is x3 or x7 (or x1..., with centre z=x1 the only possible centre); x3, x7 have degree 3 and are not adjacent to x1: impossible. So F contains no interior vertex of any J.
  So no interior vertex of F is a corner of a J (all its neighbours are in F). New edges join corners of a J, hence in F can only be the spokes of the two rim ends. Cutting F back to
@@ -63,11 +64,11 @@ Proof.
  of J is in the interior of T and all edges of J are edges of T. Restrict the two lists P1,P2 to V(J): path edges of J are consecutive,
  x2,x3,x6,x7 have both list neighbours in J, chords cross <= 1 other, crossing ones have consecutive ends. All 362880 distributions enumerated (deep.py):
  only the 4 ladder positions. QED   (This replaces 5.5 and 5.6.)
- Cut T at about the 7th rung on each side. Cut at a rung uv if uncrossed, else if f = u-v+ crosses it at the pair (u-,v) before the cell: no chord passes (it
+ Cut T at about the 10th rung on each side. (Moving a cut, below, shifts it by <= 3 rungs; from rung 7 that would leave only >= 4 rungs, not the 6 the Deep Lemma needs, next to the moved cut.) Cut at a rung uv if uncrossed, else if f = u-v+ crosses it at the pair (u-,v) before the cell: no chord passes (it
  would cross uv, or f, as second one). If the cut runs through an embedded J, move it outward to the end pair of J. Now every J is embedded in T, or no interior vertex of J is in T,
  and then a common vertex is a corner of J, and of T (an interior vertex of T has all its neighbours in T): almost disjoint.
  Pairs a,b with a deleted w, interior to T, are end pairs of embedded J's. There are < n: in G the (lifted) P1, P2 are hubs and the w leaves of a K2,n. Cut T
- at these pairs (no J straddles them) and keep a segment with >= M/n - 15 >= m+12 rungs.
+ at these pairs (no J straddles them) and keep a segment with >= (M-20-n)/n >= m+12 rungs (M = 60n, m = 30, n >= 2).
  Lift: S_j for embedded J_j (swap fact), drop end edges not in G, take the 2-core. Dropped vertices lie on the dangling ends, carry no chord
  other than an end edge; each end loses <= 1 rung; embedded S_j have min degree 2 and survive. Result T'': strip of G of length >= m, almost disjoint
  from the other members of 𝒮. Replace the embedded S_j by T''. The union of vertex sets does not shrink; it grows if T embeds <= 1 of the J's
@@ -91,12 +92,12 @@ No induction, so no termination question.
 
 ## Assembly of 5.1 (repaired)
 Wheels with subdivided rims and one subdivided spoke: base of <= 7 vertices + a fan. K2,3: base.
-Contract maximal nontrivial fans to basic ones: G'. Minor, int3 (2-cut analysis; believed routine). No fans >= 3: each basic F' is maximal in G' (an extension lifts,
+Contract maximal nontrivial fans to basic ones: G'. Minor, int3 (2-cut analysis; checked on random instances by the reviewer, not re-proved line by line: a 2-cut of G' containing x2 or x3 and z would give in G the 2-cut {z,s} with z,s adjacent, s an interior spoke vertex; cuts avoiding x2, x3 lift). No fans >= 3: each basic F' is maximal in G' (an extension lifts,
 5.3); a maximal fan other than these is almost disjoint from them, hence a fan of G, contradiction. (G' a wheel => G a wheel.) [followed and repaired]
 5.7R gives strips S_i. Shorten each:
  (f) If x2 or x3 of a basic fan F' is deep in S_i, F' is embedded in S_i: all five vertices are interior; x2's list neighbours are two of x1,x3,x0. {x1,x0}: x3 is on the other
   list with both list neighbours among {x4} (x0 is not there): no. {x0,x3}: x0 x2 x3 consecutive, x0x3 on one list not consecutive: no. So x1x2x3x4 on one path, x0 on the other.
- (g) Cut near each end at a rung (or before a cell). A fan F' embedded in S_i but cut by it: then the cut (p,q) has x1 < p <= x4, q <= x0 ; move the cut to (x4,x0), or if a chord g=(x4+,x0-) crosses
+ (g) [Unclear after review: only argued briefly, no counterexample found.] Cut near each end at a rung (or before a cell). A fan F' embedded in S_i but cut by it: then the cut (p,q) has x1 < p <= x4, q <= x0 ; move the cut to (x4,x0), or if a chord g=(x4+,x0-) crosses
   x0x4, to (x4+,x0). No chord passes: it would be a second one crossing x0x4 or g. No other fan is cut: a fan with centre x0 starts at x4 (then there is no g); one with rim at x0
   to the right has its centre >= x4 (x4 excluded if g, since x4x0+ crosses g); to the left it would cross x0x2 and x0x3.
  Then 2-core. Fans have min degree 2 and survive. Now each F' is embedded in S_i° or has no interior vertex in it, hence almost disjoint.
@@ -106,6 +107,7 @@ Contract maximal nontrivial fans to basic ones: G'. Minor, int3 (2-cut analysis;
   the new noncentre corners are interior rim vertices of the F: distinct, of degree 3, so no centres, and not in any S_i°.
   (If only two spokes are left, the piece is a triangle or a 4-cycle: put it in the base.) Their number is <= |Q'|/2. Embedded ones are expanded in the strip: the chords x0x2, x0x3 are uncrossed
   (a chord crossing one crosses two of x0x2,x0x3,x0x4 or x0x1...). Min degree >= 2 from the 2-core.
+ The base Q is all vertices not interior to a piece (the cut-off strip ends may contain parts of fan pieces).
  So: strips share no corners; a shared corner is the centre of a fan and (centre of a fan or strip corner): the augmentation rule. Bounded base. QED
 
 # 3. DingStructure
