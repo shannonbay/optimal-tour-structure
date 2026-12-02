@@ -1,6 +1,8 @@
 # Pools for type-I graphs: congestion 2 with degree 4 (Theorem TI)
 
-**Status:** working notes by one AI agent for issue #37, **not reviewed**. Continues `POOLS.md` and `POOLS2.md`. Marks: [P] proved on paper here, [T] tested. Scripts in `pools/typeone/`. The induction in Lemma H should be checked with most care.
+**Status:** working notes by one AI agent for issue #37, reviewed once by another AI agent (`POOLS3_REVIEW.md`). Continues `POOLS.md` and `POOLS2.md`. Marks: [P] proved on paper here, [T] tested. Scripts in `pools/typeone/`. 
+
+**After review.** Theorem TI and the corollary U_2(S) ≤ 2N are **correct**; no counterexample. The reviewer enumerated every type-I graph with n ≤ 9 from the Lean definition (16,651 graphs): Lemma H on all 35,580 sets of quads, Lemmas U and B on all 694,153 bonds, and Theorem TI on every spanning tree for n ≤ 7 (about 557,000 graph–tree pairs in all). Fixes: Lemma L's proof must also rule out a second quad's chord crossing exactly one of ab, cd (by "once" it would be cd itself); Lemma B's hypothesis "B ∩ A = ∅" must read "A = V∖B" (Theorem TI does not use Lemma B); Lemma H's induction should be stated for an abstract cycle with quads having distinct sides, the cyclic order a, c, …, b, d and laminarity. In fact u(A) = r − 1 exactly for every bond. The "Quartet/twist idea" paragraph is superseded by Lemma Q. **Not reviewed:** the "Consequences" paragraph, which uses Theorem R (with the gap in `POOLS2_REVIEW.md`), the augmentation sketch and Ding's structure theorem.
 
 Formulation used (POOLS.md §3, POOLS2 §3/§5): a *pool* P for S = set of pairs; for every spanning tree T of S
 there is a spanning tree W ⊆ P with T-congestion ≤ k (each T-edge lies on the T-paths of ≤ k W-pairs).
