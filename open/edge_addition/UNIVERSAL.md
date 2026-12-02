@@ -76,7 +76,7 @@ Let S be two wheels with b ≥ 3 rim vertices each and a common hub v, so N = 2b
 
 The loss without those pairs is only 1 + 1/(2b+2), so this says nothing about constant factors.
 
-A single wheel seems to need only rim and spokes, 2(N−1) pairs: the rim vertices satisfy the inequalities, and inserting the hub in the rim order was optimal in 3,000 random weightings (not proved).
+A single wheel needs exactly rim and spokes, 2(N−1) pairs: proved on paper in `WHEELS.md` (not reviewed), which also gives U ≤ (k+1)N for planar graphs with k vertices off the outer face.
 
 So cut vertices are one obstacle: at a shared vertex, what each side may need multiplies. Edges between the rims do not remove it, if they are heavy: the proof is the same. `wheels` has examples with one and with three such edges.
 
@@ -173,6 +173,8 @@ This is the exact dividing line for one tour. Outerplanar graphs are the case of
 | K₃,₅ | 15 | 28 | 23 | 15, 8, 0 |
 | K₂,₆ | 12 | 28 | 23 | 12, 11, 0 |
 | theta (three paths of length 3) | 9 | 28 | 19 | 9, 10, 0 |
+
+The exact values, from `WHEELS.md` (a hitting-set computation, not reviewed), differ: U(K₂,₆) = 24, above the estimate, since sampled weightings missed some, and U = 16 for the theta graph, below it, since greedy removal is not optimal. The wheel needs exactly 2(N − 1) = 14, its rim and spokes (proof in `WHEELS.md`).
 
 Pairs three steps apart were hardly ever needed (only in the spider), although the cube cannot be replaced by the square in general.
 
