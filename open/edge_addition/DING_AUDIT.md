@@ -77,8 +77,6 @@ is used, so this also settles H\F versus H. Bounded.
 - Deleting a degree-2 vertex z in the middle can cost half of X_M (z cuts its branch set); only contraction costs two columns.
 
 ## E. Other points in Ding
-- 5.7: S0 is replaced by J, an 8-cycle with two chords. If S0 lacks the end edge ab, J has it, so G' can contain the new edge ab and
-  perhaps a fan one longer than any in G (centre a, last rim vertex b); "no fan of length 8" is asserted. Suspected gap in
-  constants only; NOT resolved. (The theorem would have to be patched, not our use of it.) That the reductions keep G internally 3-connected is also asserted only.
+- 5.7: two claims in the proof fail in explicit examples (`ding_57.py`), and a third by argument. A repaired paper proof with other constants, not reviewed, is in `DING_57.md`. No counterexample to the lemma is known.
 - 6.1 followed: G/ab is Hamiltonian via cd; crossing pairs' 4-cycles are edge-disjoint. 6.2 followed. 6.3 sketch read, believed.
 - Sec. 3–4 and 5.2–5.6 read, not verified line by line; 3.3 and 1.2 are quoted from elsewhere.
