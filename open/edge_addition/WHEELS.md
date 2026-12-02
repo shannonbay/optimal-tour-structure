@@ -1,6 +1,6 @@
 # Wheels, planar graphs with few inner vertices, bounded degree, exact U
 
-**Status:** written by one AI agent for issue #37, **not reviewed** yet. The tags are that agent's; the scripts are in `wheels/`.
+**Status:** written by one AI agent for issue #37. Reviewed once by another AI agent (`WHEELS_REVIEW.md`), who found no fatal error; its fixes are applied. Not refereed. The tags are the author's; the scripts are in `wheels/`.
 
 Setting as in `UNIVERSAL.md`: S connected, N vertices, positive edge weights, d = shortest paths in S.
 U(S) = least number of pairs containing an optimal tour for every weighting.
@@ -13,15 +13,20 @@ Scripts (all in this folder): `core.py` (metric, Held–Karp), `wheel.py` (task 
 
 ## 1. Planar graphs with few vertices off the outer face
 
-**Theorem 1 [proved].** Let S be planar, embedded so that the vertices on the outer face are R, in the
-cyclic order r_1 … r_n in which they appear around the outer face, and let I be the other (inner) vertices.
+**Theorem 1 [proved].** Let S be planar, embedded so that the vertices on the outer face are R, and let I be
+the other (inner) vertices. Order R as r_1 … r_n like this: choose one corner of the outer face for each vertex
+of R, and take the vertices in the order of these corners along the outer facial walk. (The walk may repeat
+vertices, for example at cut vertices; any such choice works.) Equivalently, r_1 … r_n is the rotation at a new
+vertex z drawn in the outer face and joined once to each vertex of R; this is always possible, because the outer
+face of a connected plane graph is an open disc whose boundary is traced by the facial walk.
 For every weighting there is an optimal tour of the following form: the cyclic order R, with the inner
 vertices placed as chains (in some order) on the steps r_i r_{i+1} of R.
 
 *Proof.* Lemma (crossing). Let a, b, c, d be in R in this cyclic order, P a walk in S from a to c and Q a
-walk from b to d. Then P and Q share a vertex. (Add a new vertex z in the outer face joined to all of R;
-the drawing stays planar and the rotation at z is the order of R. The closed curve z a P c z separates
-the edges zb and zd, so Q, which avoids z, meets P, at a vertex of S since S is drawn without crossings.)
+walk from b to d. Then P and Q share a vertex. (Add z as above; the drawing stays plane and the rotation at z
+is a, b, c, d. P is a walk, not necessarily a path, so take an a–c path P0 inside P. If P0 contains b or d,
+Q meets it at once. Otherwise z a P0 c z is a simple closed curve, and the edges zb and zd leave z into
+different sides of it. So Q, which avoids z, meets P0, at a vertex of S since the drawing is plane.)
 
 Let T be any tour. Delete the inner vertices: what remains is a cyclic order T' of R, and every step of T'
 carries a chain (possibly empty) of inner vertices. Draw R as a convex polygon in its order. While two
@@ -41,9 +46,9 @@ T' without crossings, which is the boundary cycle R. ∎
 
 **Corollary 1a [proved].** If k = |I|, then U(S) ≤ |R| + k|R| + k(k−1)/2 ≤ (k+1)N.
 (Pairs of R, all pairs inner–outer, all pairs inner–inner.) k = 0 is the outerplanar theorem.
-Pairs of R need not be edges of S. Since a weighting of a spanning subgraph is a limit of weightings of the
-graph (heavy new edges), U is monotone under deleting edges, so the bound holds for spanning subgraphs of
-such S as well (for them, k is the minimum over embeddings of the supergraph).
+Pairs of R need not be edges of S. U is monotone under deleting edges: give the deleted edges a weight larger
+than the total weight of the subgraph, and the metric of the subgraph is reproduced exactly. So the bound holds
+for spanning subgraphs of such S as well (for them, k is the minimum over embeddings of the supergraph).
 
 **Corollary 1b [proved]. Wheels.** For the wheel W_n (n ≥ 4 rim vertices, N = n+1), rim + spokes contain an
 optimal tour for every weighting, and U(W_n) = 2n = 2(N−1).
@@ -59,12 +64,14 @@ optimal tours of some weighting):
 
 **Which "outerplanar plus one vertex" graphs.** Theorem 1 with k = 1 covers exactly the graphs S with a vertex h
 such that S has a planar embedding with all other vertices on one face, equivalently S plus a new vertex
-joined to all of S − h is planar: wheels, fans, wheels with chords drawn inside the sectors between
-consecutive spokes, and spanning subgraphs of these. For them U ≤ 2(N−1). It does not extend to all
+joined to all of S − h is planar: wheels, partial wheels (some spokes missing) with chords drawn inside the
+sectors between consecutive spokes, and spanning subgraphs of these. For them U ≤ 2(N−1). (In a full wheel each
+sector is a triangle, so there is no room for chords. Fans are outerplanar, so for them k = 0 and U = N.) It does not extend to all
 apex-over-outerplanar graphs: two wheels with a common hub v have S − v outerplanar (two cycles) and
 U ≥ b²/4 (`UNIVERSAL.md`). There Theorem 1 gives k = b+1 inner vertices (one rim and the hub), so
 U ≤ (b+2)(2b+1) = O(b²), matching the lower bound up to a constant. For K₂,ₙ, k = n−2 and U ≈ n²/2,
-also matching (k+1)N up to a constant 2. So **(k+1)N is tight up to constants on both known quadratic families.**
+also matching (k+1)N up to a constant 2; the finer bound |R|(k+1) + C(k,2) ≈ n²/2 matches U(K₂,ₙ) to the
+leading term. So **(k+1)N is tight up to constants on both known quadratic families.**
 
 A wheel with a chord drawn outside has k = 1 + (shorter arc); the bound is then O(N·arc).
 
@@ -73,7 +80,12 @@ A wheel with a chord drawn outside has k = 1 + (shorter arc); the bound is then 
   (uniform, integers 1–4, {0.001, 1, 1000}, log-uniform over 6 decades, {0.001,1,2,3}); Held–Karp over all pairs
   equals the best of the n insertion tours in every case. Same for random planar graphs with all but one vertex
   on the outer face (chords inside sectors, spokes to 30–70% of the rim, and random edge deletions keeping
-  connectivity), n = 4…9, 2,000 graphs × 5 weightings per n (600 for n = 9): no failure.
+  connectivity), n = 4…9, 2,000 graphs × 5 weightings per n (600 for n = 9): no failure. These checks cover
+  only k = 1 with the rim a simple cycle; they do not test k ≥ 2 or outer faces whose walk repeats vertices.
+- [sampled, by the reviewer; script not in the repository] Random plane graphs, N = 5–9, every face tried as
+  the outer face, k ≤ 3, R ordered by a random corner choice, 4 kinds of weights: 10,244 tests (5,536 with a
+  non-simple outer face), 0 failures against Held–Karp. With R in a random order instead, 760 of 1,612 tests
+  failed, so the test can detect failures.
 - [sampled] The inner vertex can **not** always be put on a step with an end adjacent to h: for those random
   graphs this restriction lost in up to ~4% of weightings (examples printed by `wheel.py`). So all n pairs h–r
   may be needed; for the wheel they are all forced anyway.
@@ -103,6 +115,9 @@ p q with p ∈ {i,i+1} ⊂ A_j, q ∈ {i',i'+1} ⊂ B_j, d(p,q) = 2. The part of
 so it is p v_j q (the only path of length 2), and as no bridge is at p, v_j or q there is no excursion in between:
 p q is a step of T. A pair serves at most 4 choices of (i, i'), so P contains ≥ (b−2)²/4 pairs inside each G_j,
 and these sets are disjoint. ∎
+
+*Remark [not proved].* The reviewer notes that chains of K₂,D blocks, with the bridges at a leaf, should give
+about N·D/2 instead of N·D/16 by the same block lemma. This has not been written out.
 
 So for maximum degree D the truth lies between Ω(N·D) and N·D³ (the cube). **Not settled.**
 
@@ -138,8 +153,13 @@ Multiplicities: a vertex is a unique minimiser, and removing two copies of an ed
 So U(S) = a hitting problem over finitely many families F_m, solved exactly by an ILP. `exactu.py`: enumerate
 connected even spanning multiplicity vectors in {0,1,2}^E, keep minimal ones, an LP per candidate finds
 w ≥ t > 0 with w·(v−m) ≥ t for all other candidates (vertex test); F_m = tours T with c_w(T) ≤ w·m + t/4 (any
-other realisation has value ≥ w·m + t/2); then `scipy.optimize.milp`. Exact up to floating-point LP tolerances
-(integer data, gaps checked).
+other realisation has value ≥ w·m + t/2; the review notes it is in fact ≥ w·m + t); then `scipy.optimize.milp`.
+Exact up to floating-point LP tolerances (integer data, gaps checked). In particular the vertex test uses a
+floating-point cutoff (t ≤ 1e-7 means "not a vertex"), which is not exact in principle.
+The reviewer recomputed these values with an independent exact method (a primal vertex test with integer
+weights whose margins are checked exactly, then a MILP; script not in the repository): the vertex counts and
+U agree for W4, W5, W6, K2,3, K2,4, K2,5, K2,6, X3, theta, two wheels b = 3, W5 + chord and the spider 3×2
+(for K2,6 the MILP timed out at 24, and U = 24 follows as below).
 
 All values [exact] unless marked. "beyond S²" = least number of pairs at distance ≥ 3 in a good set.
 
@@ -169,7 +189,12 @@ good against all 240 reduced families exactly; removing one more leaf pair fails
 miss some vertices of Q; the estimates there are neither upper nor lower bounds. The theta estimate 19 is above
 the exact 16 (greedy removal is not optimal).
 
-**Conjecture [exact for n ≤ 6].** U(K2,n) = 2n + n(n−1)/2 − ⌊n/2⌋, i.e. UNIVERSAL bound (a) is exact.
+**K2,n.** Lower bound [proved, from the review]: U(K2,n) ≥ 2n + n(n−1)/2 − ⌊n/2⌋ for every n. Every edge u–a
+(u a pole, a a leaf) is forced: take w(v–x) = ε for leaves x ≠ a, w(u–x) = 1 for all leaves x, and w(v–a) heavy.
+A tour with a between two vertices of {v, other leaves} costs ≥ 6, and one with a next to u costs 4 + O(ε)
+(Held–Karp for n = 6, 7, 8: 4.01 against 6.01). With UNIVERSAL bound (a) this gives the lower bound.
+**Conjecture [exact for n ≤ 6].** U(K2,n) = 2n + n(n−1)/2 − ⌊n/2⌋, i.e. UNIVERSAL bound (a) is exact. Only the
+upper bound is open: it would follow if "edges + leaf pairs − a maximum matching" is good for every n.
 **Observation [exact, small].** Wheel plus one chord: U = E + 2, E + 3, E + 4 in the three cases; whether
 W_{2b} plus a diameter chord needs ω(N) pairs is open (Theorem 1 only gives O(b·N); the two-wheel argument
 fails because the contracted chord and the hub act as two connectors).
@@ -186,7 +211,9 @@ still O(N). In all the small graphs computed, apart from the spider, the square 
 - Proved: Theorem 1 (planar, all but k vertices on one face ⇒ an optimal tour is the outer order with chains),
   U ≤ (k+1)N; U(W_n) = 2(N−1) exactly with rim+spokes; Theorem 2 (U = Ω(N·D) in bounded degree D);
   Lemma 3 (exact characterization of U as a hitting problem over vertices of the graphical TSP polyhedron);
-  spider needs Ω(N) pairs beyond the square.
+  spider needs Ω(N) pairs beyond the square; U(K2,n) ≥ 2n + C(n,2) − ⌊n/2⌋ for every n.
 - Computed exactly: the table above.
-- Sampled: Theorem 1 checks (no failures), the insertion restriction failing, the control family failing.
-- Conjectured / open: N·D² or N·D as the right order for degree D; U_c = Ω(N·D/c).
+- Sampled: Theorem 1 checks (no failures, including the reviewer's for k ≤ 3 and non-simple outer faces), the
+  insertion restriction failing, the control family failing.
+- Conjectured / open: the upper bound for U(K2,n); N·D² or N·D as the right order for degree D (chains of K₂,D
+  blocks may give about N·D/2); U_c = Ω(N·D/c).
